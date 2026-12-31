@@ -25,51 +25,63 @@
 ```bash
 pip install opencv-python numpy
 python CodePI.py
+```
 
-##EN
-A small project for encoding any file into a video (MP4) and decoding it back to the original file.
+---
+
+## EN
+A small project for encoding any file into a video (MP4) and decoding it back to the original file.  
 Works locally in the browser or via terminal.
 
-Versions:
+**Versions:**
+- **Web version:** `index.html` (GitHub Pages or open the file locally in a browser)
+- **Terminal version:** `CodePI.py` (Python)
 
-Web version: index.html (GitHub Pages or open the file locally in a browser)
-Terminal version: CodePI.py (Python)
-Features
-Encode a file into MP4 and decode it back.
-Strong password/key encryption (key can be stored in a key.txt file).
-Explicit file selection (no automatic folder scanning).
-Interface: UA / EN / RU.
-Compatible format between web and terminal versions.
-Web version
-Use on GitHub Pages or open index.html in a browser.
-Select a file, optionally enter a key, run encode/decode, then save the result.
-Terminal version (Python)
-Requirements: Python 3, opencv-python, numpy, FFmpeg.
+### Features
+- Encode a file into MP4 and decode it back.
+- Strong password/key encryption (key can be stored in a `key.txt` file).
+- Explicit file selection (no automatic folder scanning).
+- Interface: UA / EN / RU.
+- Compatible format between web and terminal versions.
+
+### Web version
+- Use on **GitHub Pages** or open `index.html` in a browser.
+- Select a file, optionally enter a key, run encode/decode, then save the result.
+
+### Terminal version (Python)
+Requirements: Python 3, `opencv-python`, `numpy`, FFmpeg.
 
 ```bash
 pip install opencv-python numpy
 python CodePI.py
+```
 
-##RU
-Небольшой проект для кодирования любого файла в видео (MP4) и обратного декодирования в исходный файл.
+---
+
+## RU
+Небольшой проект для кодирования любого файла в видео (MP4) и обратного декодирования в исходный файл.  
 Работает локально в браузере или через терминал.
 
-Версии:
+**Версии:**
+- **Веб-версия:** `index.html` (GitHub Pages или открыть файл локально в браузере)
+- **Терминальная версия:** `CodePI.py` (Python)
 
-Веб-версия: index.html (GitHub Pages или открыть файл локально в браузере)
-Терминальная версия: CodePI.py (Python)
-Возможности
-Кодирование файла в MP4 и декодирование обратно.
-Надёжное шифрование паролем/ключом (ключ можно сохранить в файл key.txt).
-Явный выбор файлов (без автосканирования папок).
-Интерфейс: UA / EN / RU.
-Совместимый формат между веб- и терминальной версией.
-Веб-версия
-Используйте через GitHub Pages или откройте index.html в браузере.
-Выберите файл, при необходимости укажите ключ, запустите кодирование/декодирование, затем сохраните результат.
-Терминальная версия (Python)
-Нужно: Python 3, opencv-python, numpy, FFmpeg.
+### Возможности
+- Кодирование файла в MP4 и декодирование обратно.
+- Надёжное шифрование паролем/ключом (ключ можно сохранить в файл `key.txt`).
+- Явный выбор файлов (без автосканирования папок).
+- Интерфейс: UA / EN / RU.
+- Совместимый формат между веб- и терминальной версией.
+
+### Веб-версия
+- Используйте через **GitHub Pages** или откройте `index.html` в браузере.
+- Выберите файл, при необходимости укажите ключ, запустите кодирование/декодирование, затем сохраните результат.
+
+### Терминальная версия (Python)
+Нужно: Python 3, `opencv-python`, `numpy`, FFmpeg.
 
 ```bash
 pip install opencv-python numpy
 python CodePI.py
+```
+
