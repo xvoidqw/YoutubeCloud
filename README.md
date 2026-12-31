@@ -84,4 +84,7 @@ python CodePI.py
 pip install opencv-python numpy
 python CodePI.py
 ```
-
+### Оригінал / Original / Оригинал
+- UA: Проєкт створено на основі ідеї/коду з оригінального репозиторію [KorocheVolgin/YouTube-Cloude](https://github.com/KorocheVolgin/YouTube-Cloude) (оригінальна версія — російською).
+- EN: Based on the original idea/code from [KorocheVolgin/YouTube-Cloude](https://github.com/KorocheVolgin/YouTube-Cloude) (original version in Russian).
+- RU: Проект создан на основе идеи/кода из оригинального репозитория [KorocheVolgin/YouTube-Cloude](https://github.com/KorocheVolgin/YouTube-Cloude) (оригинальная версия — на русском).
