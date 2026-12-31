@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YouTube File Storage</title>
+  <style>
+    :root {
+      --bg: #0f1a14;
+      --card: #161d19;
+      --card2: #121816;
+      --text: #eef5f1;
+      --muted: #b7c7bf;
+      --accent: #35c46a;
+      --accent2: #1f9d57;
+      --ok: #35c46a;
+      --warn: #ffb020;
+      --err: #ff6b6b;
+      --border: #3a4a42;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.4;
+      background: linear-gradient(180deg, #163b2a 0%, #0f2a1d 45%, #0b1f17 100%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: 0.95rem;
+      line-height: 1.2;
+    }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 16px; }
+    .header {
+      display: flex; gap: 12px; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; margin-bottom: 16px;
+    }
+    .title { font-size: 1.4rem; font-weight: 700; }
+    .sub { color: var(--muted); font-size: 0.95rem; margin-top: 4px; }
+    .lang { display: flex; gap: 8px; align-items: center; }
+    select, button, input[type="text"], input[type="file"] { font: inherit; }
+    select, input[type="text"] {
+      background: #111816; color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 12px; width: 100%;
+    }
+    .card {
+      background: rgba(20,27,45,0.95);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+    }
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    .tab {
+      background: #1b2320; color: var(--text); border: 1px solid var(--border);
+      padding: 10px 14px; border-radius: 10px; cursor: pointer;
+      font-size: 0.95rem; font-weight: 600; min-width: 140px; text-align: center;
+    }
+    .tab.active { background: #e9ecea; color: #111614; border-color: #e9ecea; font-weight: 700; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+    label { display: block; margin-bottom: 6px; color: var(--muted); font-size: 0.92rem; }
+    .field { margin-bottom: 12px; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .btn {
+      background: linear-gradient(180deg, #f2f3f2 0%, #cfd6d2 100%);
+      color: #111614; border: 1px solid #9aa5a0; padding: 12px 16px; border-radius: 10px;
+      cursor: pointer; font-weight: 700; font-size: 0.95rem; min-width: 170px; text-align: center;
+    }
+    .btn:hover { filter: brightness(0.98); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn.secondary { background: #2a3330; border: 1px solid var(--border); color: var(--text); }
+    input[type="file"] {
+      background: #111816; color: var(--muted); border: 1px solid var(--border);
+      border-radius: 10px; padding: 8px; width: 100%;
+    }
+    input[type="file"]::file-selector-button {
+      background: linear-gradient(180deg, #eceeed 0%, #c8d0cc 100%);
+      color: #111614; border: 1px solid #9aa5a0; padding: 8px 12px; border-radius: 8px;
+      cursor: pointer; font-weight: 700; margin-right: 10px; font: inherit;
+    }
+    .hint { color: var(--muted); font-size: 0.88rem; margin-top: 6px; line-height: 1.4; }
+    .log {
+      background: #0f1513; border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px; min-height: 140px; max-height: 320px; overflow: auto;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.86rem;
+      white-space: pre-wrap; line-height: 1.45;
+    }
+    .ok { color: var(--ok); }
+    .warn { color: var(--warn); }
+    .err { color: var(--err); }
+    .progress {
+      width: 100%; height: 10px; background: #0f1513; border: 1px solid var(--border);
+      border-radius: 999px; overflow: hidden; margin-top: 10px;
+    }
+    .bar { height: 100%; width: 0%; background: linear-gradient(90deg, #9aa5a0, #e6ece9); transition: width 0.15s; }
+    .pill { display: inline-block; padding: 4px 8px; border-radius: 999px; background: #232c29; color: var(--muted); font-size: 0.8rem; }
+    .hidden { display: none !important; }
+    details { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; background: #121816; }
+    summary { cursor: pointer; font-weight: 600; }
+    ul { margin: 8px 0 0 20px; padding: 0; color: var(--muted); }
+    li { margin: 6px 0; }
+    .footer { color: var(--muted); font-size: 0.82rem; margin-top: 8px; }
+    code { background: #0a1122; padding: 1px 5px; border-radius: 6px; }
+    .result {
+      margin-top: 14px; padding: 14px; border: 1px solid #4a5f56; border-radius: 12px;
+      background: #121a17; display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap;
+    }
+    .result-info { color: #e3ece8; font-size: 0.94rem; }
+    .result .btn { min-width: 180px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <div>
+        <div class="title" id="appTitle">YouTube File Storage</div>
+        <div class="sub" id="appSub">Локальне кодування/декодування файлів у відео (сумісно з Python-версією)</div>
+      </div>
+      <div class="lang">
+        <label for="langSel" id="langLabel" style="margin:0; white-space:nowrap;">Мова</label>
+        <select id="langSel" style="width:auto; min-width:140px;">
+          <option value="uk">Українська</option>
+          <option value="en">English</option>
+          <option value="ru">Русский</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="tabs">
+        <button class="tab active" id="tabEncode" data-tab="encode">Закодувати</button>
+        <button class="tab" id="tabDecode" data-tab="decode">Декодувати</button>
+      </div>
+
+      <div id="panelEncode">
+        <div class="field">
+          <label id="lblEncFile" for="encFile">Файл для кодування (оберіть явно)</label>
+          <input type="file" id="encFile" />
+          <div class="hint" id="hintEncFile">Нічого не береться з папки автоматично. Ви самі обираєте файл.</div>
+        </div>
+        <div class="grid">
+          <div class="field">
+            <label id="lblEncKey" for="encKey">Ключ шифрування (необов'язково)</label>
+            <input type="text" id="encKey" placeholder="Введіть ключ або залиште порожнім" />
+          </div>
+          <div class="field">
+            <label id="lblEncKeyFile" for="encKeyFile">Або файл ключа (key.txt)</label>
+            <input type="file" id="encKeyFile" accept=".txt,text/plain" />
+          </div>
+        </div>
+        <div class="field">
+          <label id="lblOutName" for="outName">Назва вихідного відео</label>
+          <input type="text" id="outName" value="output.mp4" />
+        </div>
+        <div class="row">
+          <button class="btn" id="btnEncode">Закодувати у відео</button>
+          <span class="pill" id="encStatus">Готово</span>
+        </div>
+        <div id="encResult" class="result hidden">
+          <div class="result-info" id="encResultInfo"></div>
+          <button class="btn" id="btnSaveEnc">Зберегти MP4</button>
+        </div>
+      </div>
+
+      <div id="panelDecode" class="hidden">
+        <div class="field">
+          <label id="lblDecVideo" for="decVideo">Відео для декодування (оберіть явно)</label>
+          <input type="file" id="decVideo" accept="video/mp4,video/*" />
+          <div class="hint" id="hintDecVideo">Оберіть MP4, створений цією або сумісною Python-версією.</div>
+        </div>
+        <div class="grid">
+          <div class="field">
+            <label id="lblDecKey" for="decKey">Ключ шифрування (якщо файл зашифровано)</label>
+            <input type="text" id="decKey" placeholder="Введіть ключ або залиште порожнім" />
+          </div>
+          <div class="field">
+            <label id="lblDecKeyFile" for="decKeyFile">Або файл ключа (key.txt)</label>
+            <input type="file" id="decKeyFile" accept=".txt,text/plain" />
+          </div>
+        </div>
+        <div class="row">
+          <button class="btn" id="btnDecode">Декодувати відео</button>
+          <span class="pill" id="decStatus">Готово</span>
+        </div>
+        <div id="decResult" class="result hidden">
+          <div class="result-info" id="decResultInfo"></div>
+          <button class="btn" id="btnSaveDec">Зберегти файл</button>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="card">
+      <div style="font-weight:600; margin-bottom:8px;" id="statusTitle">Статус</div>
+      <div class="progress"><div class="bar" id="progressBar"></div></div>
+      <div class="hint" id="progressText">0%</div>
+    </div>
+  </div>
+
+  <canvas id="canvas" width="1920" height="1080" class="hidden"></canvas>
+
+  <script src="https://unpkg.com/@ffmpeg/ffmpeg@0.12.10/dist/umd/ffmpeg.js"></script>
+  <script src="https://unpkg.com/@ffmpeg/util@0.12.1/dist/umd/index.js"></script>
+  <script>
+
+  // =========================
+  // i18n
+  // =========================
+  const I18N = {
+    uk: {
+      appSub: "Локальне кодування/декодування файлів у відео (сумісно з Python-версією)",
+      langLabel: "Мова",
+      tabEncode: "Закодувати", tabDecode: "Декодувати", tabHelp: "Інструкція",
+      lblEncFile: "Файл для кодування (оберіть явно)",
+      hintEncFile: "Нічого не береться з папки автоматично. Ви самі обираєте файл.",
+      lblEncKey: "Ключ шифрування (необов'язково)",
+      encKeyPh: "Введіть ключ або залиште порожнім",
+      lblEncKeyFile: "Або файл ключа (key.txt)",
+      lblOutName: "Назва вихідного відео",
+      btnEncode: "Закодувати у відео",
+      ready: "Готово",
+      lblDecVideo: "Відео для декодування (оберіть явно)",
+      hintDecVideo: "Оберіть MP4, створений цією або сумісною Python-версією.",
+      lblDecKey: "Ключ шифрування (якщо файл зашифровано)",
+      decKeyPh: "Введіть ключ або залиште порожнім",
+      lblDecKeyFile: "Або файл ключа (key.txt)",
+      btnDecode: "Декодувати відео",
+      helpSummary: "Як користуватись",
+      helpItems: [
+        "Це локальна вебверсія: обробка відбувається у вашому браузері, файли нікуди не завантажуються.",
+        "Для кодування/декодування ви <b>явно</b> обираєте файл через кнопку вибору. Програма не сканує папки сама.",
+        "Формат сумісний з Python-версією (1920x1080, 6 FPS, 16 кольорів, BGR↔RGB swap, XOR, header+EOF, 5 захисних кадрів).",
+        "Для MP4 використовується ffmpeg.wasm (однопотокова збірка) — підходить для GitHub Pages без COOP/COEP.",
+        "Якщо відкриття файлу напряму (file://) не працює в вашому браузері, запустіть простий локальний сервер у цій папці."
+      ],
+      helpFooter: "Порада для локального запуску: <code>python -m http.server 8000</code> у папці <code>web_v1</code>, потім відкрити <code>http://localhost:8000</code>.",
+      logTitle: "Журнал", clear: "Очистити",
+      working: "Працюю...", loadingFfmpeg: "Завантаження ffmpeg.wasm...",
+      ffmpegLoaded: "ffmpeg.wasm готовий.",
+      noFile: "Спочатку оберіть файл.",
+      noVideo: "Спочатку оберіть відео.",
+      readingFile: "Читання файлу...",
+      encoding: "Кодування даних у кадри...",
+      renderingFrames: "Малювання кадрів...",
+      buildingMp4: "Збірка MP4 через ffmpeg.wasm...",
+      done: "Готово.",
+      mp4Ready: "MP4 готовий, завантаження почалось.",
+      decoding: "Декодування відео...",
+      extracting: "Витягування кадрів через ffmpeg.wasm...",
+      readingFrames: "Читання кадрів...",
+      eofFound: "Маркер кінця знайдено.",
+      eofNotFound: "Маркер кінця не знайдено (спробую все одно).",
+      headerFound: "Заголовок знайдено.",
+      headerNotFound: "Заголовок не знайдено. Збережу raw data.",
+      restored: "Файл відновлено.",
+      sizeOk: "Розмір збігається.",
+      sizeBad: "Розмір не збігається.",
+      error: "Помилка",
+      keyLoaded: "Ключ завантажено з файлу.",
+      browserWarn: "Якщо ffmpeg не завантажиться при відкритті як file://, запустіть локальний сервер (див. Інструкція).",
+      saveMp4: "Зберегти MP4",
+      saveFile: "Зберегти файл"
+    },
+    en: {
+      appSub: "Local file-to-video encoding/decoding (compatible with the Python version)",
+      langLabel: "Language",
+      tabEncode: "Encode", tabDecode: "Decode", tabHelp: "Instructions",
+      lblEncFile: "File to encode (choose explicitly)",
+      hintEncFile: "Nothing is taken from a folder automatically. You pick the file yourself.",
+      lblEncKey: "Encryption key (optional)",
+      encKeyPh: "Enter key or leave empty",
+      lblEncKeyFile: "Or key file (key.txt)",
+      lblOutName: "Output video name",
+      btnEncode: "Encode to video",
+      ready: "Ready",
+      lblDecVideo: "Video to decode (choose explicitly)",
+      hintDecVideo: "Choose an MP4 created by this or a compatible Python version.",
+      lblDecKey: "Encryption key (if the file was encrypted)",
+      decKeyPh: "Enter key or leave empty",
+      lblDecKeyFile: "Or key file (key.txt)",
+      btnDecode: "Decode video",
+      helpSummary: "How to use",
+      helpItems: [
+        "This is a local web version: processing happens in your browser, files are not uploaded anywhere.",
+        "For encoding/decoding you <b>explicitly</b> choose a file via the picker. The app does not scan folders by itself.",
+        "Format is compatible with the Python version (1920x1080, 6 FPS, 16 colors, BGR↔RGB swap, XOR, header+EOF, 5 shield frames).",
+        "MP4 uses ffmpeg.wasm (single-threaded build) — suitable for GitHub Pages without COOP/COEP.",
+        "If opening directly (file://) doesn't work in your browser, run a simple local server in this folder."
+      ],
+      helpFooter: "Local run tip: <code>python -m http.server 8000</code> in the <code>web_v1</code> folder, then open <code>http://localhost:8000</code>.",
+      logTitle: "Log", clear: "Clear",
+      working: "Working...", loadingFfmpeg: "Loading ffmpeg.wasm...",
+      ffmpegLoaded: "ffmpeg.wasm ready.",
+      noFile: "Please choose a file first.",
+      noVideo: "Please choose a video first.",
+      readingFile: "Reading file...",
+      encoding: "Encoding data into frames...",
+      renderingFrames: "Rendering frames...",
+      buildingMp4: "Building MP4 with ffmpeg.wasm...",
+      done: "Done.",
+      mp4Ready: "MP4 ready, download started.",
+      decoding: "Decoding video...",
+      extracting: "Extracting frames with ffmpeg.wasm...",
+      readingFrames: "Reading frames...",
+      eofFound: "EOF marker found.",
+      eofNotFound: "EOF marker not found (will try anyway).",
+      headerFound: "Header found.",
+      headerNotFound: "Header not found. Saving raw data.",
+      restored: "File restored.",
+      sizeOk: "Size matches.",
+      sizeBad: "Size mismatch.",
+      error: "Error",
+      keyLoaded: "Key loaded from file.",
+      browserWarn: "If ffmpeg fails to load when opened as file://, run a local server (see Instructions).",
+      saveMp4: "Save MP4",
+      saveFile: "Save file"
+    },
+    ru: {
+      appSub: "Локальное кодирование/декодирование файлов в видео (совместимо с Python-версией)",
+      langLabel: "Язык",
+      tabEncode: "Закодировать", tabDecode: "Декодировать", tabHelp: "Инструкция",
+      lblEncFile: "Файл для кодирования (выберите явно)",
+      hintEncFile: "Ничего не берётся из папки автоматически. Вы сами выбираете файл.",
+      lblEncKey: "Ключ шифрования (необязательно)",
+      encKeyPh: "Введите ключ или оставьте пустым",
+      lblEncKeyFile: "Или файл ключа (key.txt)",
+      lblOutName: "Имя выходного видео",
+      btnEncode: "Закодировать в видео",
+      ready: "Готово",
+      lblDecVideo: "Видео для декодирования (выберите явно)",
+      hintDecVideo: "Выберите MP4, созданный этой или совместимой Python-версией.",
+      lblDecKey: "Ключ шифрования (если файл был зашифрован)",
+      decKeyPh: "Введите ключ или оставьте пустым",
+      lblDecKeyFile: "Или файл ключа (key.txt)",
+      btnDecode: "Декодировать видео",
+      helpSummary: "Как пользоваться",
+      helpItems: [
+        "Это локальная веб-версия: обработка происходит в вашем браузере, файлы никуда не загружаются.",
+        "Для кодирования/декодирования вы <b>явно</b> выбираете файл через кнопку выбора. Программа не сканирует папки сама.",
+        "Формат совместим с Python-версией (1920x1080, 6 FPS, 16 цветов, BGR↔RGB swap, XOR, header+EOF, 5 защитных кадров).",
+        "Для MP4 используется ffmpeg.wasm (однопоточная сборка) — подходит для GitHub Pages без COOP/COEP.",
+        "Если открытие файла напрямую (file://) не работает в вашем браузере, запустите простой локальный сервер в этой папке."
+      ],
+      helpFooter: "Совет для локального запуска: <code>python -m http.server 8000</code> в папке <code>web_v1</code>, затем открыть <code>http://localhost:8000</code>.",
+      logTitle: "Журнал", clear: "Очистить",
+      working: "Работаю...", loadingFfmpeg: "Загрузка ffmpeg.wasm...",
+      ffmpegLoaded: "ffmpeg.wasm готов.",
+      noFile: "Сначала выберите файл.",
+      noVideo: "Сначала выберите видео.",
+      readingFile: "Чтение файла...",
+      encoding: "Кодирование данных в кадры...",
+      renderingFrames: "Отрисовка кадров...",
+      buildingMp4: "Сборка MP4 через ffmpeg.wasm...",
+      done: "Готово.",
+      mp4Ready: "MP4 готов, загрузка началась.",
+      decoding: "Декодирование видео...",
+      extracting: "Извлечение кадров через ffmpeg.wasm...",
+      readingFrames: "Чтение кадров...",
+      eofFound: "Маркер конца найден.",
+      eofNotFound: "Маркер конца не найден (попробую всё равно).",
+      headerFound: "Заголовок найден.",
+      headerNotFound: "Заголовок не найден. Сохраню raw data.",
+      restored: "Файл восстановлен.",
+      sizeOk: "Размер совпадает.",
+      sizeBad: "Размер не совпадает.",
+      error: "Ошибка",
+      keyLoaded: "Ключ загружен из файла.",
+      browserWarn: "Если ffmpeg не загрузится при открытии как file://, запустите локальный сервер (см. Инструкция).",
+      saveMp4: "Сохранить MP4",
+      saveFile: "Сохранить файл"
+    }
+  };
+
+  let LANG = 'uk';
+  function tr(key) { return (I18N[LANG] && I18N[LANG][key]) || I18N.uk[key] || key; }
+
+
+  // =========================
+  // UI
+  // =========================
+  const $ = (id) => document.getElementById(id);
+  const logEl = $("log");
+  const barEl = $("progressBar");
+  const progressText = $("progressText");
+
+  function log(msg, cls="") {
+    if (!logEl) return; // log hidden/removed
+    const line = document.createElement("div");
+    if (cls) line.className = cls;
+    line.textContent = msg;
+    logEl.appendChild(line);
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+  function setProgress(pct, text) {
+    const v = Math.max(0, Math.min(100, pct));
+    if (barEl) barEl.style.width = v + "%";
+    if (progressText) progressText.textContent = (text ? text + " — " : "") + v.toFixed(0) + "%";
+  }
+  function clearLog() { if (logEl) logEl.innerHTML = ""; setProgress(0, "0%"); }
+
+  function applyLang() {
+    const L = I18N[LANG];
+    const setText = (id, val) => { const el = $(id); if (el) el.textContent = val; };
+    const setPh = (id, val) => { const el = $(id); if (el) el.placeholder = val; };
+    setText("appSub", L.appSub);
+    setText("langLabel", L.langLabel);
+    setText("tabEncode", L.tabEncode);
+    setText("tabDecode", L.tabDecode);
+    setText("lblEncFile", L.lblEncFile);
+    setText("hintEncFile", L.hintEncFile);
+    setText("lblEncKey", L.lblEncKey);
+    setPh("encKey", L.encKeyPh);
+    setText("lblEncKeyFile", L.lblEncKeyFile);
+    setText("lblOutName", L.lblOutName);
+    setText("btnEncode", L.btnEncode);
+    setText("encStatus", L.ready);
+    setText("lblDecVideo", L.lblDecVideo);
+    setText("hintDecVideo", L.hintDecVideo);
+    setText("lblDecKey", L.lblDecKey);
+    setPh("decKey", L.decKeyPh);
+    setText("lblDecKeyFile", L.lblDecKeyFile);
+    setText("btnDecode", L.btnDecode);
+    setText("decStatus", L.ready);
+    setText("statusTitle", L.statusTitle || (LANG === "en" ? "Status" : LANG === "ru" ? "Статус" : "Статус"));
+    setText("btnSaveEnc", L.saveMp4 || "Save MP4");
+    setText("btnSaveDec", L.saveFile || "Save file");
+  }
+
+  function showTab(name) {
+    ["encode","decode"].forEach(n => {
+      const panel = $("panel" + n.charAt(0).toUpperCase() + n.slice(1));
+      const tab = $("tab" + n.charAt(0).toUpperCase() + n.slice(1));
+      if (panel) panel.classList.toggle("hidden", n !== name);
+      if (tab) tab.classList.toggle("active", n === name);
+    });
+  }
+
+  $("tabEncode").onclick = () => showTab("encode");
+  $("tabDecode").onclick = () => showTab("decode");
+  $("langSel").onchange = (e) => { LANG = e.target.value; applyLang(); };
+  if ($("btnClearLog")) $("btnClearLog").onclick = clearLog;
+
+  // =========================
+  // Format constants (must match Python)
+  // =========================
+  const WIDTH = 1920;
+  const HEIGHT = 1080;
+  const FPS = 6;
+  const BLOCK_H = 16;
+  const BLOCK_W = 24;
+  const SPACING = 4;
+  const MARKER = 80;
+
+  const BLOCKS_X = Math.floor((WIDTH - 2 * MARKER) / (BLOCK_W + SPACING));
+  const BLOCKS_Y = Math.floor((HEIGHT - 2 * MARKER) / (BLOCK_H + SPACING));
+  const BLOCKS_PER_REGION = BLOCKS_X * BLOCKS_Y;
+  const BLOCKS_PER_FRAME = BLOCKS_PER_REGION * 3;
+
+  // BGR palette as in Python/OpenCV
+  const COLORS_BGR = {
+    "0000": [255, 0, 0],
+    "0001": [0, 255, 0],
+    "0010": [0, 0, 255],
+    "0011": [255, 255, 0],
+    "0100": [255, 0, 255],
+    "0101": [0, 255, 255],
+    "0110": [255, 128, 0],
+    "0111": [128, 0, 255],
+    "1000": [0, 128, 128],
+    "1001": [128, 128, 0],
+    "1010": [128, 0, 128],
+    "1011": [0, 128, 0],
+    "1100": [128, 0, 0],
+    "1101": [0, 0, 128],
+    "1110": [192, 192, 192],
+    "1111": [255, 255, 255]
+  };
+
+  function bgrToRgb(bgr) { return [bgr[2], bgr[1], bgr[0]]; }
+
+  const BITS_TO_RGB = {};
+  const RGB_ENTRIES = [];
+  for (const bits of Object.keys(COLORS_BGR)) {
+    const rgb = bgrToRgb(COLORS_BGR[bits]);
+    BITS_TO_RGB[bits] = rgb;
+    RGB_ENTRIES.push({ bits, rgb });
+  }
+
+  // EOF marker bytes (UTF-8 of "█" repeated 64 times)
+  const EOF_STR = "\u2588".repeat(64);
+  const EOF_BYTES = new TextEncoder().encode(EOF_STR); // UTF-8
+
+  // =========================
+  // Helpers
+  // =========================
+  // =========================
+  // Authenticated encryption (password-based)
+  // PBKDF2-SHA256 + HMAC-SHA256 keystream + HMAC-SHA256 (Encrypt-then-MAC)
+  // Compatible with CodePI.py
+  // =========================
+  const ENC_MAGIC = new Uint8Array([0x59,0x46,0x53,0x45]); // "YFSE"
+  const ENC_VERSION = 1;
+  const ENC_SALT_LEN = 16;
+  const ENC_NONCE_LEN = 16;
+  const ENC_TAG_LEN = 32;
+  const ENC_PBKDF2_ITERS = 200000;
+
+  function u8concat(arrays) {
+    let total = 0; for (const a of arrays) total += a.length;
+    const out = new Uint8Array(total); let o=0; for (const a of arrays){ out.set(a,o); o+=a.length; } return out;
+  }
+  function u8equal(a,b){ if(a.length!==b.length) return false; let d=0; for(let i=0;i<a.length;i++) d|=a[i]^b[i]; return d===0; }
+  function counterBlock(nonce, counter) {
+    const b = new Uint8Array(nonce.length + 8);
+    b.set(nonce, 0);
+    // 64-bit big-endian counter
+    let hi = Math.floor(counter / 0x100000000);
+    let lo = counter >>> 0;
+    const view = new DataView(b.buffer);
+    view.setUint32(nonce.length, hi, false);
+    view.setUint32(nonce.length + 4, lo, false);
+    return b;
+  }
+
+  async function deriveEncMacKeys(password, salt) {
+    const enc = new TextEncoder();
+    const keyMaterial = await crypto.subtle.importKey(
+      "raw", enc.encode(password), "PBKDF2", false, ["deriveBits"]
+    );
+    const bits = await crypto.subtle.deriveBits(
+      { name: "PBKDF2", salt: salt, iterations: ENC_PBKDF2_ITERS, hash: "SHA-256" },
+      keyMaterial,
+      64 * 8
+    );
+    const dk = new Uint8Array(bits);
+    const encKeyRaw = dk.slice(0, 32);
+    const macKeyRaw = dk.slice(32, 64);
+    const encKey = await crypto.subtle.importKey("raw", encKeyRaw, {name:"HMAC", hash:"SHA-256"}, false, ["sign"]);
+    const macKey = await crypto.subtle.importKey("raw", macKeyRaw, {name:"HMAC", hash:"SHA-256"}, false, ["sign"]);
+    return { encKey, macKey };
+  }
+
+  async function hmacSha256(key, data) {
+    const sig = await crypto.subtle.sign("HMAC", key, data);
+    return new Uint8Array(sig);
+  }
+
+  async function cryptKeystream(data, encKey, nonce) {
+    const out = new Uint8Array(data.length);
+    let pos = 0;
+    let counter = 0;
+    while (pos < data.length) {
+      const block = await hmacSha256(encKey, counterBlock(nonce, counter));
+      const n = Math.min(block.length, data.length - pos);
+      for (let i = 0; i < n; i++) out[pos + i] = data[pos + i] ^ block[i];
+      pos += n;
+      counter++;
+    }
+    return out;
+  }
+
+  async function encryptBytes(data, password) {
+    if (!password) return data;
+    const salt = crypto.getRandomValues(new Uint8Array(ENC_SALT_LEN));
+    const nonce = crypto.getRandomValues(new Uint8Array(ENC_NONCE_LEN));
+    const { encKey, macKey } = await deriveEncMacKeys(password, salt);
+    const ciphertext = await cryptKeystream(data, encKey, nonce);
+    const versionByte = new Uint8Array([ENC_VERSION]);
+    const tag = await hmacSha256(macKey, u8concat([ENC_MAGIC, versionByte, salt, nonce, ciphertext]));
+    return u8concat([ENC_MAGIC, versionByte, salt, nonce, tag, ciphertext]);
+  }
+
+  async function decryptBytes(blob, password) {
+    if (!password) return blob;
+    const headerLen = 4 + 1 + ENC_SALT_LEN + ENC_NONCE_LEN + ENC_TAG_LEN;
+    const hasMagic = blob.length >= headerLen && blob[0]===0x59 && blob[1]===0x46 && blob[2]===0x53 && blob[3]===0x45 && blob[4]===ENC_VERSION;
+    if (hasMagic) {
+      const salt = blob.slice(5, 5 + ENC_SALT_LEN);
+      const nonce = blob.slice(5 + ENC_SALT_LEN, 5 + ENC_SALT_LEN + ENC_NONCE_LEN);
+      const tag = blob.slice(5 + ENC_SALT_LEN + ENC_NONCE_LEN, headerLen);
+      const ciphertext = blob.slice(headerLen);
+      const { encKey, macKey } = await deriveEncMacKeys(password, salt);
+      const expected = await hmacSha256(macKey, u8concat([ENC_MAGIC, new Uint8Array([ENC_VERSION]), salt, nonce, ciphertext]));
+      if (!u8equal(tag, expected)) throw new Error("Wrong key or corrupted data");
+      return await cryptKeystream(ciphertext, encKey, nonce);
+    }
+    // Legacy XOR fallback for old files
+    const key = new TextEncoder().encode(password);
+    if (key.length === 0) return blob;
+    const out = new Uint8Array(blob.length);
+    for (let i = 0; i < blob.length; i++) out[i] = blob[i] ^ key[i % key.length];
+    return out;
+  }
+
+  function bytesToBlocks(bytes) {
+    const bits = [];
+    for (let i = 0; i < bytes.length; i++) {
+      const b = bytes[i];
+      for (let bit = 7; bit >= 0; bit--) bits.push(((b >> bit) & 1) ? "1" : "0");
+    }
+    while (bits.length % 4 !== 0) bits.push("0");
+    const blocks = [];
+    for (let i = 0; i < bits.length; i += 4) blocks.push(bits.slice(i, i + 4).join(""));
+    return blocks;
+  }
+
+  function blocksToBytes(blocks) {
+    const allBits = blocks.join("");
+    const out = [];
+    for (let i = 0; i + 7 < allBits.length; i += 8) {
+      const byteStr = allBits.slice(i, i + 8);
+      out.push(parseInt(byteStr, 2));
+    }
+    return new Uint8Array(out);
+  }
+
+  function latin1Encode(str) {
+    // Header must be latin-1 encoded like Python
+    const out = new Uint8Array(str.length);
+    for (let i = 0; i < str.length; i++) {
+      const code = str.charCodeAt(i);
+      out[i] = code & 0xFF; // latin-1
+    }
+    return out;
+  }
+
+  function latin1Decode(bytes) {
+    let s = "";
+    for (let i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+    return s;
+  }
+
+  function concatBytes(arrays) {
+    let total = 0;
+    for (const a of arrays) total += a.length;
+    const out = new Uint8Array(total);
+    let offset = 0;
+    for (const a of arrays) { out.set(a, offset); offset += a.length; }
+    return out;
+  }
+
+  function nearestBitsFromRgb(r, g, b, cache) {
+    const key = (r << 16) | (g << 8) | b;
+    const cached = cache.get(key);
+    if (cached !== undefined) return cached;
+    // quick blue shield check (RGB blue is 0,0,255)
+    if (r < 50 && g < 50 && b > 200) { cache.set(key, "0000"); return "0000"; }
+    let best = "0000";
+    let bestDist = Infinity;
+    for (let i = 0; i < RGB_ENTRIES.length; i++) {
+      const c = RGB_ENTRIES[i].rgb;
+      const dr = r - c[0], dg = g - c[1], db = b - c[2];
+      const dist = dr*dr + dg*dg + db*db;
+      if (dist < bestDist) { bestDist = dist; best = RGB_ENTRIES[i].bits; if (dist === 0) break; }
+    }
+    cache.set(key, best);
+    return best;
+  }
+
+
+  // =========================
+  // Canvas / frame rendering
+  // =========================
+  const canvas = $("canvas");
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+
+  function clearFrame() {
+    ctx.fillStyle = "rgb(0,0,0)";
+    ctx.fillRect(0, 0, WIDTH, HEIGHT);
+  }
+
+  function drawMarkers() {
+    // white squares with black border 2px (same as Python)
+    const m = MARKER;
+    // fills
+    ctx.fillStyle = "rgb(255,255,255)";
+    ctx.fillRect(0, 0, m, m);
+    ctx.fillRect(WIDTH - m, 0, m, m);
+    ctx.fillRect(0, HEIGHT - m, m, m);
+    ctx.fillRect(WIDTH - m, HEIGHT - m, m, m);
+    // borders
+    ctx.strokeStyle = "rgb(0,0,0)";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(1, 1, m - 2, m - 2);
+    ctx.strokeRect(WIDTH - m + 1, 1, m - 2, m - 2);
+    ctx.strokeRect(1, HEIGHT - m + 1, m - 2, m - 2);
+    ctx.strokeRect(WIDTH - m + 1, HEIGHT - m + 1, m - 2, m - 2);
+  }
+
+  function drawBlock(gx, gy, rgb) {
+    // gx, gy are grid positions (can be in reserve regions)
+    const x1 = MARKER + gx * (BLOCK_W + SPACING);
+    const y1 = MARKER + gy * (BLOCK_H + SPACING);
+    const x2 = x1 + BLOCK_W;
+    const y2 = y1 + BLOCK_H;
+    if (x2 > WIDTH - MARKER || y2 > HEIGHT - MARKER) return false;
+    ctx.fillStyle = `rgb(${rgb[0]},${rgb[1]},${rgb[2]})`;
+    ctx.fillRect(x1, y1, BLOCK_W, BLOCK_H);
+    ctx.strokeStyle = "rgb(0,0,0)";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(x1 + 0.5, y1 + 0.5, BLOCK_W - 1, BLOCK_H - 1);
+    return true;
+  }
+
+  function drawDataFrame(blocksSlice) {
+    clearFrame();
+    drawMarkers();
+    for (let idx = 0; idx < blocksSlice.length; idx++) {
+      const bits = blocksSlice[idx];
+      const rgb = BITS_TO_RGB[bits] || BITS_TO_RGB["0000"];
+      const y = Math.floor(idx / BLOCKS_X);
+      const x = idx % BLOCKS_X;
+      if (y < BLOCKS_Y) {
+        drawBlock(x, y, rgb);                 // main
+        if (x + BLOCKS_X < BLOCKS_X * 2) drawBlock(x + BLOCKS_X, y, rgb); // reserve 1
+        if (y + BLOCKS_Y < BLOCKS_Y * 2) drawBlock(x, y + BLOCKS_Y, rgb); // reserve 2
+      }
+    }
+  }
+
+  function drawShieldFrame() {
+    clearFrame();
+    drawMarkers();
+    // Blue in BGR is (255,0,0) -> RGB (0,0,255)
+    const blueRgb = bgrToRgb(COLORS_BGR["0000"]); // [0,0,255]
+    for (let y = 0; y < BLOCKS_Y * 2; y++) {
+      for (let x = 0; x < BLOCKS_X * 2; x++) {
+        drawBlock(x, y, blueRgb);
+      }
+    }
+  }
+
+  function canvasToBlob() {
+    return new Promise((resolve) => canvas.toBlob((b) => resolve(b), "image/png"));
+  }
+
+  // =========================
+  // ffmpeg.wasm (0.12.x single-thread, no SharedArrayBuffer)
+  // =========================
+  let ffmpeg = null;
+  let ffmpegReady = false;
+
+  async function fetchWithProgress(url, label, pctBase, pctSpan) {
+    log(`Downloading ${label}: ${url}`);
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`Failed to download ${label}: ${res.status} ${res.statusText}`);
+    const total = Number(res.headers.get('content-length') || 0);
+    if (!res.body) {
+      const buf = await res.arrayBuffer();
+      setProgress(pctBase + pctSpan, tr("loadingFfmpeg"));
+      return new Uint8Array(buf);
+    }
+    const reader = res.body.getReader();
+    const chunks = [];
+    let received = 0;
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      chunks.push(value);
+      received += value.length;
+      if (total) {
+        const pct = pctBase + (received / total) * pctSpan;
+        setProgress(pct, tr("loadingFfmpeg"));
+      } else {
+        // unknown size: show bytes
+        setProgress(pctBase + Math.min(pctSpan * 0.9, (received / (30 * 1024 * 1024)) * pctSpan), tr("loadingFfmpeg"));
+        progressText.textContent = `${tr("loadingFfmpeg")} — ${(received/1024/1024).toFixed(1)} MB`;
+      }
+    }
+    const out = new Uint8Array(received);
+    let offset = 0;
+    for (const c of chunks) { out.set(c, offset); offset += c.length; }
+    return out;
+  }
+
+  async function ensureFfmpeg() {
+    if (ffmpegReady) return ffmpeg;
+    if (typeof FFmpegWASM === "undefined") {
+      throw new Error("ffmpeg.wasm library not loaded. Check internet connection / CDN access.");
+    }
+    const { FFmpeg } = FFmpegWASM;
+    ffmpeg = new FFmpeg();
+    ffmpeg.on("log", ({ message }) => { console.log('[ffmpeg]', message); });
+    log(tr("loadingFfmpeg"));
+    setProgress(0, tr("loadingFfmpeg"));
+
+    const coreBase = "https://unpkg.com/@ffmpeg/core@0.12.6/dist/esm";
+    const ffmpegBase = "https://unpkg.com/@ffmpeg/ffmpeg@0.12.10/dist/umd";
+
+    // Download WASM with visible progress. Core JS/worker use blob URLs to avoid cross-origin Worker issues.
+    const coreJsBytes = await fetchWithProgress(`${coreBase}/ffmpeg-core.js`, "ffmpeg-core.js", 0, 5);
+    const coreWasmBytes = await fetchWithProgress(`${coreBase}/ffmpeg-core.wasm`, "ffmpeg-core.wasm (~31MB)", 5, 85);
+    const workerBytes = await fetchWithProgress(`${ffmpegBase}/814.ffmpeg.js`, "ffmpeg worker", 90, 5);
+
+    const coreURL = URL.createObjectURL(new Blob([coreJsBytes], { type: "text/javascript" }));
+    const wasmURL = URL.createObjectURL(new Blob([coreWasmBytes], { type: "application/wasm" }));
+    const classWorkerURL = URL.createObjectURL(new Blob([workerBytes], { type: "text/javascript" }));
+
+    setProgress(97, "Initializing ffmpeg...");
+    log("Initializing ffmpeg (this can take a moment)...");
+    // classWorkerURL as blob avoids cross-origin Worker error.
+    await ffmpeg.load({
+      coreURL: `${coreBase}/ffmpeg-core.js`,
+      wasmURL,
+      classWorkerURL,
+    });
+
+    ffmpegReady = true;
+    setProgress(100, tr("ffmpegLoaded"));
+    log(tr("ffmpegLoaded"), "ok");
+    return ffmpeg;
+  }
+
+  let pendingEnc = null; // { blob, filename }
+  let pendingDec = null; // { blob, filename }
+
+  function downloadBlob(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 15000);
+  }
+
+  function showEncResult(blob, filename) {
+    pendingEnc = { blob, filename };
+    $("encResultInfo").textContent = `${filename} (${(blob.size/1024/1024).toFixed(2)} MB)`;
+    $("btnSaveEnc").textContent = tr("saveMp4");
+    $("encResult").classList.remove("hidden");
+  }
+
+  function showDecResult(blob, filename) {
+    pendingDec = { blob, filename };
+    $("decResultInfo").textContent = `${filename} (${(blob.size/1024).toFixed(1)} KB)`;
+    $("btnSaveDec").textContent = tr("saveFile");
+    $("decResult").classList.remove("hidden");
+  }
+
+  async function saveBlob(blob, filename, mimeType) {
+    // Try File System Access API first (may use OS/custom save dialog)
+    if (window.showSaveFilePicker) {
+      try {
+        const ext = (filename.includes('.') ? '.' + filename.split('.').pop() : '').toLowerCase();
+        const types = mimeType ? [{ description: filename, accept: { [mimeType]: ext ? [ext] : [] } }] : undefined;
+        const handle = await window.showSaveFilePicker({
+          suggestedName: filename,
+          ...(types ? { types } : {})
+        });
+        const writable = await handle.createWritable();
+        await writable.write(blob);
+        await writable.close();
+        return { saved: true, method: 'fs-access' };
+      } catch (e) {
+        // User cancelled save dialog
+        if (e && e.name === 'AbortError') return { saved: false, cancelled: true };
+        // Other errors -> fallback to download
+        console.warn('showSaveFilePicker failed, fallback to download:', e);
+      }
+    }
+    downloadBlob(blob, filename);
+    return { saved: true, method: 'download' };
+  }
+
+
+  // =========================
+  // Encode
+  // =========================
+  async function encodeFlow() {
+    const file = $("encFile").files[0];
+    if (!file) { log(tr("noFile"), "err"); return; }
+
+    const key = $("encKey").value || "";
+    let outName = ($("outName").value || "output.mp4").trim();
+    if (!outName.toLowerCase().endsWith(".mp4")) outName += ".mp4";
+
+    $("btnEncode").disabled = true;
+    $("encStatus").textContent = tr("working");
+    setProgress(0, tr("working"));
+
+    try {
+      await ensureFfmpeg();
+
+      log(tr("readingFile") + " " + file.name + " (" + file.size + " bytes)");
+      const buf = new Uint8Array(await file.arrayBuffer());
+
+      // Encrypt if key provided
+      const payload = await encryptBytes(buf, key);
+      if (key) log("Encryption: on");
+
+      // Header (latin-1) + payload + EOF (utf-8)
+      const headerStr = `FILE:${file.name}:SIZE:${buf.length}|`;
+      const headerBytes = latin1Encode(headerStr);
+      const allBytes = concatBytes([headerBytes, payload, EOF_BYTES]);
+      log("Header: " + headerStr);
+      log("Total bytes (header+data+eof): " + allBytes.length);
+
+      const blocks = bytesToBlocks(allBytes);
+      const framesNeededData = Math.ceil(blocks.length / BLOCKS_PER_REGION);
+      const totalFrames = framesNeededData + 5; // +5 shield frames
+      log("Blocks: " + blocks.length + ", frames: " + totalFrames + " (incl. 5 shield)");
+
+      // Clean old frames in FS if any
+      await safeUnlinkGlob(/^frame_\d+\.png$/);
+      await safeUnlink("output.mp4");
+
+      // Render frames
+      for (let f = 0; f < framesNeededData; f++) {
+        const start = f * BLOCKS_PER_REGION;
+        const slice = blocks.slice(start, start + BLOCKS_PER_REGION);
+        drawDataFrame(slice);
+        const blob = await canvasToBlob();
+        const data = new Uint8Array(await blob.arrayBuffer());
+        const name = `frame_${String(f).padStart(5, "0")}.png`;
+        await ffmpeg.writeFile(name, data);
+        if (f % 10 === 0 || f === framesNeededData - 1) {
+          const pct = ((f + 1) / totalFrames) * 70;
+          setProgress(pct, tr("renderingFrames"));
+          log(`${tr("renderingFrames")} ${f + 1}/${framesNeededData}`);
+          await sleep(0);
+        }
+      }
+
+      // Shield frames (blue)
+      for (let i = 0; i < 5; i++) {
+        drawShieldFrame();
+        const blob = await canvasToBlob();
+        const data = new Uint8Array(await blob.arrayBuffer());
+        const name = `frame_${String(framesNeededData + i).padStart(5, "0")}.png`;
+        await ffmpeg.writeFile(name, data);
+        log(`Shield frame ${i + 1}/5`);
+        setProgress(70 + ((i + 1) / 5) * 10, tr("renderingFrames"));
+        await sleep(0);
+      }
+
+      // Build MP4
+      log(tr("buildingMp4"));
+      setProgress(82, tr("buildingMp4"));
+      await ffmpeg.exec([
+        "-framerate", String(FPS),
+        "-i", "frame_%05d.png",
+        "-c:v", "libx264",
+        "-preset", "slow",
+        "-crf", "23",
+        "-pix_fmt", "yuv420p",
+        "-an",
+        "-movflags", "+faststart",
+        "-y",
+        "output.mp4"
+      ]);
+
+      const outData = await ffmpeg.readFile("output.mp4");
+      const outBlob = new Blob([outData], { type: "video/mp4" });
+
+      // Cleanup
+      await safeUnlinkGlob(/^frame_\d+\.png$/);
+      await safeUnlink("output.mp4");
+
+      setProgress(100, tr("done"));
+      log(tr("mp4Ready") + " (" + outName + ", " + outBlob.size + " bytes)", "ok");
+      showEncResult(outBlob, outName);
+      $("encStatus").textContent = tr("ready");
+    } catch (e) {
+      console.error(e);
+      log(tr("error") + ": " + (e && e.message ? e.message : String(e)), "err");
+      $("encStatus").textContent = tr("error");
+      setProgress(0, tr("error"));
+    } finally {
+      $("btnEncode").disabled = false;
+    }
+  }
+
+
+  // =========================
+  // Decode
+  // =========================
+  async function decodeFlow() {
+    const file = $("decVideo").files[0];
+    if (!file) { log(tr("noVideo"), "err"); return; }
+
+    const key = $("decKey").value || "";
+    $("btnDecode").disabled = true;
+    $("decStatus").textContent = tr("working");
+    setProgress(0, tr("working"));
+
+    try {
+      await ensureFfmpeg();
+
+      log(tr("decoding") + " " + file.name);
+      const buf = new Uint8Array(await file.arrayBuffer());
+
+      await safeUnlinkGlob(/^frame_\d+\.png$/);
+      await safeUnlink("input.mp4");
+
+      await ffmpeg.writeFile("input.mp4", buf);
+
+      log(tr("extracting"));
+      setProgress(5, tr("extracting"));
+      // Extract all frames as PNG (no fps resample). Scale to exact size for safety.
+      await ffmpeg.exec([
+        "-i", "input.mp4",
+        "-vsync", "0",
+        "-vf", "scale=1920:1080:flags=neighbor",
+        "-start_number", "0",
+        "frame_%05d.png"
+      ]);
+
+      const dirEntries = await ffmpeg.listDir("/");
+      const files = dirEntries.map(e => e.name).filter(n => /^frame_\d+\.png$/.test(n)).sort();
+      log("Frames extracted: " + files.length);
+      if (files.length === 0) throw new Error("No frames extracted from video.");
+
+      // Read frames
+      const allBlocks = [];
+      const colorCache = new Map();
+      for (let i = 0; i < files.length; i++) {
+        const name = files[i];
+        const data = await ffmpeg.readFile(name);
+        const blob = new Blob([data.buffer], { type: "image/png" });
+        const bitmap = await createImageBitmap(blob);
+        // draw scaled to canvas (should already be 1920x1080, but enforce)
+        ctx.clearRect(0, 0, WIDTH, HEIGHT);
+        ctx.drawImage(bitmap, 0, 0, WIDTH, HEIGHT);
+        if (bitmap.close) bitmap.close();
+
+        const img = ctx.getImageData(0, 0, WIDTH, HEIGHT).data;
+        // sample block centers (same order as Python)
+        for (let idx = 0; idx < BLOCKS_PER_REGION; idx++) {
+          const gy = Math.floor(idx / BLOCKS_X);
+          const gx = idx % BLOCKS_X;
+          if (gy >= BLOCKS_Y) { allBlocks.push("0000"); continue; }
+          const cx = MARKER + gx * (BLOCK_W + SPACING) + Math.floor(BLOCK_W / 2);
+          const cy = MARKER + gy * (BLOCK_H + SPACING) + Math.floor(BLOCK_H / 2);
+          if (cx < WIDTH && cy < HEIGHT) {
+            const p = (cy * WIDTH + cx) * 4;
+            const r = img[p], g = img[p + 1], b = img[p + 2];
+            allBlocks.push(nearestBitsFromRgb(r, g, b, colorCache));
+          } else {
+            allBlocks.push("0000");
+          }
+        }
+
+        // free frame from FS as we go
+        await safeUnlink(name);
+
+        if (i % 20 === 0 || i === files.length - 1) {
+          const pct = 10 + ((i + 1) / files.length) * 75;
+          setProgress(pct, tr("readingFrames"));
+          log(`${tr("readingFrames")} ${i + 1}/${files.length}`);
+          await sleep(0);
+        }
+      }
+
+      await safeUnlink("input.mp4");
+
+      // blocks -> bytes
+      let bytes = blocksToBytes(allBlocks);
+      log("Bytes decoded: " + bytes.length);
+
+      // Find EOF marker
+      const eofPos = findSubarray(bytes, EOF_BYTES);
+      if (eofPos >= 0) {
+        bytes = bytes.slice(0, eofPos);
+        log(tr("eofFound") + " (pos " + eofPos + ", bytes " + bytes.length + ")", "ok");
+      } else {
+        log(tr("eofNotFound"), "warn");
+      }
+
+      // Parse header
+      const headerScan = latin1Decode(bytes.slice(0, Math.min(bytes.length, 2000)));
+      const m = headerScan.match(/FILE:([^:]+):SIZE:(\d+)\|/);
+      if (!m) {
+        log(tr("headerNotFound"), "warn");
+        const rawBlob = new Blob([bytes], { type: "application/octet-stream" });
+        showDecResult(rawBlob, "decoded_data.bin");
+        setProgress(100, tr("done"));
+        $("decStatus").textContent = tr("ready");
+        return;
+      }
+
+      const filename = m[1];
+      const size = parseInt(m[2], 10);
+      log(tr("headerFound") + " " + filename + " (" + size + " bytes)", "ok");
+
+      // find header bytes position
+      const headerStr = m[0];
+      const headerBytes = latin1Encode(headerStr);
+      const headerPos = findSubarray(bytes, headerBytes);
+      if (headerPos < 0) {
+        log("Header position not found in bytes.", "err");
+        const rawBlob = new Blob([bytes], { type: "application/octet-stream" });
+        showDecResult(rawBlob, "decoded_data.bin");
+        setProgress(100, tr("done"));
+        $("decStatus").textContent = tr("ready");
+        return;
+      }
+
+      let fileData = bytes.slice(headerPos + headerBytes.length, headerPos + headerBytes.length + size);
+      if (key) {
+        fileData = await decryptBytes(fileData, key);
+        log("Encryption: on");
+      }
+
+      // Show manual save button (user click is better for download-manager extensions)
+      const outBlob = new Blob([fileData], { type: "application/octet-stream" });
+      if (fileData.length === size) log(tr("sizeOk") + ` (${fileData.length})`, "ok");
+      else log(tr("sizeBad") + ` (${fileData.length} != ${size})`, "warn");
+      log(tr("restored") + " " + filename, "ok");
+      showDecResult(outBlob, filename);
+      setProgress(100, tr("done"));
+      $("decStatus").textContent = tr("ready");
+    } catch (e) {
+      console.error(e);
+      log(tr("error") + ": " + (e && e.message ? e.message : String(e)), "err");
+      $("decStatus").textContent = tr("error");
+      setProgress(0, tr("error"));
+    } finally {
+      $("btnDecode").disabled = false;
+    }
+  }
+
+  function findSubarray(haystack, needle) {
+    if (needle.length === 0) return 0;
+    outer: for (let i = 0; i <= haystack.length - needle.length; i++) {
+      for (let j = 0; j < needle.length; j++) {
+        if (haystack[i + j] !== needle[j]) continue outer;
+      }
+      return i;
+    }
+    return -1;
+  }
+
+  async function safeUnlink(name) {
+    try { await ffmpeg.deleteFile(name); } catch (_) {}
+  }
+  async function safeUnlinkGlob(re) {
+    if (!ffmpeg || !ffmpegReady) return;
+    try {
+      const entries = await ffmpeg.listDir("/");
+      for (const e of entries) {
+        const n = e.name;
+        if (re.test(n)) await safeUnlink(n);
+      }
+    } catch (_) {}
+  }
+  function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+
+  // =========================
+  // Key file inputs
+  // =========================
+  async function readKeyFile(fileInput, targetInput) {
+    const f = fileInput.files && fileInput.files[0];
+    if (!f) return;
+    const text = await f.text();
+    // trim trailing newlines but keep content
+    targetInput.value = text.replace(/\r?\n$/, "");
+    log(tr("keyLoaded") + " (" + f.name + ")", "ok");
+  }
+  $("encKeyFile").addEventListener("change", () => readKeyFile($("encKeyFile"), $("encKey")));
+  $("decKeyFile").addEventListener("change", () => readKeyFile($("decKeyFile"), $("decKey")));
+
+  // =========================
+  // Wire up
+  // =========================
+  $("btnEncode").addEventListener("click", () => { $("encResult").classList.add("hidden"); pendingEnc = null; encodeFlow(); });
+  $("btnDecode").addEventListener("click", () => { $("decResult").classList.add("hidden"); pendingDec = null; decodeFlow(); });
+  $("btnSaveEnc").addEventListener("click", () => { if (pendingEnc) downloadBlob(pendingEnc.blob, pendingEnc.filename); });
+  $("btnSaveDec").addEventListener("click", () => { if (pendingDec) downloadBlob(pendingDec.blob, pendingDec.filename); });
+
+  // Init
+  applyLang();
+  showTab("encode");
+  setProgress(0, "");
+  </script>
+</body>
+</html>
