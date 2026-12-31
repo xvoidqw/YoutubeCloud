@@ -25,7 +25,8 @@
 ```bash
 pip install opencv-python numpy
 python CodePI.py
-EN
+
+##EN
 A small project for encoding any file into a video (MP4) and decoding it back to the original file.
 Works locally in the browser or via terminal.
 
@@ -45,9 +46,11 @@ Select a file, optionally enter a key, run encode/decode, then save the result.
 Terminal version (Python)
 Requirements: Python 3, opencv-python, numpy, FFmpeg.
 
+```bash
 pip install opencv-python numpy
 python CodePI.py
-RU
+
+##RU
 Небольшой проект для кодирования любого файла в видео (MP4) и обратного декодирования в исходный файл.
 Работает локально в браузере или через терминал.
 
@@ -67,5 +70,6 @@ RU
 Терминальная версия (Python)
 Нужно: Python 3, opencv-python, numpy, FFmpeg.
 
+```bash
 pip install opencv-python numpy
 python CodePI.py
