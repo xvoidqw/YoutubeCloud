@@ -124,6 +124,7 @@ TEXTS = {
         "key_info": "🔐 Ключ: {state}",
         "key_yes": "Є",
         "key_no": "НЕМАЄ",
+        "key_required": "Ви не ввели ключ шифрування.",
     },
     "en": {
         "choose_lang": "Choose language / Оберіть мову / Выберите язык:",
@@ -234,6 +235,7 @@ TEXTS = {
         "key_info": "🔐 Key: {state}",
         "key_yes": "YES",
         "key_no": "NO",
+        "key_required": "You did not enter the encryption key.",
     },
     "ru": {
         "choose_lang": "Выберите язык / Choose language / Оберіть мову:",
@@ -344,13 +346,1346 @@ TEXTS = {
         "key_info": "🔐 Ключ: {state}",
         "key_yes": "ЕСТЬ",
         "key_no": "НЕТ",
+        "key_required": "Вы не ввели ключ шифрования.",
+    },
+    "es": {
+        "choose_lang": "Elige idioma / Choose language:",
+        "lang_opt": "  1 — Українська\n  2 — English\n  3 — Русский",
+        "lang_prompt": "Introduce número [1]: ",
+        "title": "🗂️ YouTube File Storage (6 FPS)",
+        "menu_prompt": "¿Qué quieres hacer?",
+        "menu_0": "  0 — Mostrar instrucciones",
+        "menu_1": "  1 — Codificar archivo a video",
+        "menu_2": "  2 — Decodificar video a archivo",
+        "menu_3": "  3 — Salir",
+        "enter_choice": "\nElige 0-3: ",
+        "instr_title": "INSTRUCTIONS",
+        "instr_body": (
+            "How it works:\n"
+            "  • The program converts any file into a video (MP4) and back.\n"
+            "  • Data is encoded as colored blocks (16 colors = 4 bits per block).\n"
+            "  • Optional authenticated encryption with a key.\n\n"
+            "File selection (IMPORTANT):\n"
+            "  • The program does NOT guess files on its own.\n"
+            "  • For encoding you must EXPLICITLY choose an input file (paste a path or open the file picker).\n"
+            "  • For decoding you must explicitly choose the video and the output folder.\n"
+            "  • If a default file is found in the current folder (input.* / output.mp4 / key.txt),\n"
+            "    the program will only suggest it — you decide.\n\n"
+            "Default auto-detection (suggestion only):\n"
+            "  • Key: key.txt in the launch folder (suggested if present).\n"
+            "  • Input file for encoding: first suitable file in the launch folder (suggested).\n"
+            "  • Output video: output.mp4 (suggested).\n\n"
+            "Tips:\n"
+            "  • Install ffmpeg for reliable MP4 output.\n"
+            "  • Do not alter format parameters, or compatibility will break.\n"
+            "  • On Windows you can drag & drop a file into the terminal to paste its path."
+        ),
+        "press_enter": "\nPulsa Enter para volver al menú...",
+        "goodbye": "👋 Adiós",
+        "unknown_choice": "❌ Unknown choice: {choice}",
+        "file_not_found": "❌ File not found or it is a directory: {path}",
+        "video_not_found": "❌ Video file not found: {path}",
+        "dir_not_found": "❌ Folder not found: {path}",
+        "pick_input": "Enter path to the file to encode (or press Enter to open file picker",
+        "pick_input_default": ", Enter with no input = use default [{default}]",
+        "pick_input_end": "): ",
+        "pick_output": "Enter output video name/path [{default}]: ",
+        "pick_video": "Enter path to the video to decode (or press Enter to open file picker",
+        "pick_dir": "Enter output folder [{default}]: ",
+        "use_default": "Using default: {path}",
+        "no_default": "No suitable default file found — please provide a path manually.",
+        "picker_fail": "⚠️ File picker unavailable ({err}). Please paste the path manually.",
+        "picker_title_in": "Select input file",
+        "picker_title_video": "Select video to decode",
+        "picker_title_dir": "Select output folder",
+        "picker_title_out": "Select where to save the video",
+        "key_loaded": "🔑 Clave cargada desde {path}",
+        "key_empty": "⚠️ File {path} is empty",
+        "key_not_found": "ℹ️ key.txt no encontrado, cifrado desactivado",
+        "key_error": "⚠️ Error reading key: {err}",
+        "key_prompt": "Enter path to key.txt manually? (Enter = skip / use default): ",
+        "enc_title": "🔐 CODIFICAR ARCHIVO",
+        "dec_title": "🔓 DECODIFICAR VIDEO",
+        "file_label": "📄 Archivo: {name}",
+        "size_label": "📊 Tamaño: {n} bytes",
+        "encrypted": "🔒 Datos cifrados",
+        "decrypted": "🔓 Datos descifrados",
+        "no_decrypt": "⚠️ Datos no descifrados",
+        "header_label": "📋 Header: {header}",
+        "total_blocks": "🎨 Total blocks: {n}",
+        "eof_blocks": "🏁 EOF marker: {n} blocks",
+        "frames_needed": "🎬 Frames needed: {n}",
+        "duration": "⏱️  Video duration: {sec:.1f} sec",
+        "temp_dir": "📁 Temp folder: {path}",
+        "frame_progress": "\n🖼️  Frame {cur}/{total}",
+        "shield_frames": "\n🛡️  Creating shield frames...",
+        "shield_frame": "  🟦 Shield frame {i}/5",
+        "converting": "\n🎞️  Converting to MP4...",
+        "ffmpeg_ok": "✅ FFmpeg conversion succeeded",
+        "ffmpeg_fail": "⚠️ FFmpeg unavailable, falling back to OpenCV...",
+        "tmp_deleted": "🧹 Temp files removed",
+        "video_saved": "\n✅ Video guardado: {path}",
+        "video_info": "📊 Size: {size} bytes ({mb:.2f} MB)",
+        "frames_info": "🎬 Frames: {n}",
+        "dur_info": "⏱️  Duration: {sec:.1f} sec",
+        "open_fail": "❌ No se pudo abrir el video",
+        "stat_frames": "📹 Total frames: {n}",
+        "stat_fps": "📹 FPS: {fps}",
+        "stat_res": "📹 Resolution: {w}x{h}",
+        "progress": "  Progress: {cur}/{total} | Speed: {speed:.1f} fps | Cache: {cache:.1f}%",
+        "stats": "\n📊 Stats: {blocks} blocks in {sec:.1f} sec",
+        "cache_stats": "  🎯 Cache: {hits} hits, {misses} misses",
+        "frames_processed": "  🔄 Frames processed: {n}",
+        "bytes_got": "📦 Bytes received: {n}",
+        "eof_found": "✅ EOF marker found at position {pos}",
+        "bytes_after": "📦 Bytes after trim: {n}",
+        "eof_not_found": "⚠️ Marcador EOF no encontrado",
+        "header_found": "\n✅ Header found: {name}, size: {size} bytes",
+        "restored": "\n✅ Archivo restaurado: {path}",
+        "restored_size": "📊 Tamaño: {n} bytes",
+        "size_match": "✅ El tamaño coincide",
+        "size_mismatch": "⚠️ El tamaño no coincide: {got} != {expected}",
+        "header_not_found": "❌ Encabezado no encontrado",
+        "saved_raw": "\n💾 Data saved: {path}",
+        "enc_banner": "🎬 YouTube ENCODER (6 FPS)",
+        "dec_banner": "🎬 YouTube DECODER",
+        "grid_info": "📊 Grid: {bx} x {by} blocks",
+        "fps_info": "🎞️  FPS: {fps}",
+        "enc_info": "🔐 Encryption: {state}",
+        "on": "ON",
+        "off": "OFF",
+        "key_info": "🔐 Key: {state}",
+        "key_yes": "YES",
+        "key_no": "NO",
+        "key_required": "No ingresaste la clave de cifrado.",
+    },
+    "fr": {
+        "choose_lang": "Choisissez la langue / Choose language:",
+        "lang_opt": "  1 — Українська\n  2 — English\n  3 — Русский",
+        "lang_prompt": "Entrez le numéro [1]: ",
+        "title": "🗂️ YouTube File Storage (6 FPS)",
+        "menu_prompt": "Que voulez-vous faire ?",
+        "menu_0": "  0 — Afficher les instructions",
+        "menu_1": "  1 — Encoder un fichier en vidéo",
+        "menu_2": "  2 — Décoder une vidéo en fichier",
+        "menu_3": "  3 — Quitter",
+        "enter_choice": "\nChoisissez 0-3: ",
+        "instr_title": "INSTRUCTIONS",
+        "instr_body": (
+            "How it works:\n"
+            "  • The program converts any file into a video (MP4) and back.\n"
+            "  • Data is encoded as colored blocks (16 colors = 4 bits per block).\n"
+            "  • Optional authenticated encryption with a key.\n\n"
+            "File selection (IMPORTANT):\n"
+            "  • The program does NOT guess files on its own.\n"
+            "  • For encoding you must EXPLICITLY choose an input file (paste a path or open the file picker).\n"
+            "  • For decoding you must explicitly choose the video and the output folder.\n"
+            "  • If a default file is found in the current folder (input.* / output.mp4 / key.txt),\n"
+            "    the program will only suggest it — you decide.\n\n"
+            "Default auto-detection (suggestion only):\n"
+            "  • Key: key.txt in the launch folder (suggested if present).\n"
+            "  • Input file for encoding: first suitable file in the launch folder (suggested).\n"
+            "  • Output video: output.mp4 (suggested).\n\n"
+            "Tips:\n"
+            "  • Install ffmpeg for reliable MP4 output.\n"
+            "  • Do not alter format parameters, or compatibility will break.\n"
+            "  • On Windows you can drag & drop a file into the terminal to paste its path."
+        ),
+        "press_enter": "\nAppuyez sur Entrée pour revenir au menu...",
+        "goodbye": "👋 Au revoir",
+        "unknown_choice": "❌ Unknown choice: {choice}",
+        "file_not_found": "❌ File not found or it is a directory: {path}",
+        "video_not_found": "❌ Video file not found: {path}",
+        "dir_not_found": "❌ Folder not found: {path}",
+        "pick_input": "Enter path to the file to encode (or press Enter to open file picker",
+        "pick_input_default": ", Enter with no input = use default [{default}]",
+        "pick_input_end": "): ",
+        "pick_output": "Enter output video name/path [{default}]: ",
+        "pick_video": "Enter path to the video to decode (or press Enter to open file picker",
+        "pick_dir": "Enter output folder [{default}]: ",
+        "use_default": "Using default: {path}",
+        "no_default": "No suitable default file found — please provide a path manually.",
+        "picker_fail": "⚠️ File picker unavailable ({err}). Please paste the path manually.",
+        "picker_title_in": "Select input file",
+        "picker_title_video": "Select video to decode",
+        "picker_title_dir": "Select output folder",
+        "picker_title_out": "Select where to save the video",
+        "key_loaded": "🔑 Clé chargée depuis {path}",
+        "key_empty": "⚠️ File {path} is empty",
+        "key_not_found": "ℹ️ key.txt introuvable, chiffrement désactivé",
+        "key_error": "⚠️ Error reading key: {err}",
+        "key_prompt": "Enter path to key.txt manually? (Enter = skip / use default): ",
+        "enc_title": "🔐 ENCODAGE DU FICHIER",
+        "dec_title": "🔓 DÉCODAGE DE LA VIDÉO",
+        "file_label": "📄 Fichier : {name}",
+        "size_label": "📊 Taille : {n} octets",
+        "encrypted": "🔒 Données chiffrées",
+        "decrypted": "🔓 Données déchiffrées",
+        "no_decrypt": "⚠️ Données non déchiffrées",
+        "header_label": "📋 Header: {header}",
+        "total_blocks": "🎨 Total blocks: {n}",
+        "eof_blocks": "🏁 EOF marker: {n} blocks",
+        "frames_needed": "🎬 Frames needed: {n}",
+        "duration": "⏱️  Video duration: {sec:.1f} sec",
+        "temp_dir": "📁 Temp folder: {path}",
+        "frame_progress": "\n🖼️  Frame {cur}/{total}",
+        "shield_frames": "\n🛡️  Creating shield frames...",
+        "shield_frame": "  🟦 Shield frame {i}/5",
+        "converting": "\n🎞️  Converting to MP4...",
+        "ffmpeg_ok": "✅ FFmpeg conversion succeeded",
+        "ffmpeg_fail": "⚠️ FFmpeg unavailable, falling back to OpenCV...",
+        "tmp_deleted": "🧹 Temp files removed",
+        "video_saved": "\n✅ Vidéo enregistrée : {path}",
+        "video_info": "📊 Size: {size} bytes ({mb:.2f} MB)",
+        "frames_info": "🎬 Frames: {n}",
+        "dur_info": "⏱️  Duration: {sec:.1f} sec",
+        "open_fail": "❌ Impossible d'ouvrir la vidéo",
+        "stat_frames": "📹 Total frames: {n}",
+        "stat_fps": "📹 FPS: {fps}",
+        "stat_res": "📹 Resolution: {w}x{h}",
+        "progress": "  Progress: {cur}/{total} | Speed: {speed:.1f} fps | Cache: {cache:.1f}%",
+        "stats": "\n📊 Stats: {blocks} blocks in {sec:.1f} sec",
+        "cache_stats": "  🎯 Cache: {hits} hits, {misses} misses",
+        "frames_processed": "  🔄 Frames processed: {n}",
+        "bytes_got": "📦 Bytes received: {n}",
+        "eof_found": "✅ EOF marker found at position {pos}",
+        "bytes_after": "📦 Bytes after trim: {n}",
+        "eof_not_found": "⚠️ Marqueur EOF introuvable",
+        "header_found": "\n✅ Header found: {name}, size: {size} bytes",
+        "restored": "\n✅ Fichier restauré : {path}",
+        "restored_size": "📊 Taille : {n} octets",
+        "size_match": "✅ La taille correspond",
+        "size_mismatch": "⚠️ La taille ne correspond pas : {got} != {expected}",
+        "header_not_found": "❌ En-tête introuvable",
+        "saved_raw": "\n💾 Data saved: {path}",
+        "enc_banner": "🎬 YouTube ENCODER (6 FPS)",
+        "dec_banner": "🎬 YouTube DECODER",
+        "grid_info": "📊 Grid: {bx} x {by} blocks",
+        "fps_info": "🎞️  FPS: {fps}",
+        "enc_info": "🔐 Encryption: {state}",
+        "on": "ON",
+        "off": "OFF",
+        "key_info": "🔐 Key: {state}",
+        "key_yes": "YES",
+        "key_no": "NO",
+        "key_required": "Vous n'avez pas saisi la clé de chiffrement.",
+    },
+    "de": {
+        "choose_lang": "Sprache wählen / Choose language:",
+        "lang_opt": "  1 — Українська\n  2 — English\n  3 — Русский",
+        "lang_prompt": "Nummer eingeben [1]: ",
+        "title": "🗂️ YouTube File Storage (6 FPS)",
+        "menu_prompt": "Was möchtest du tun?",
+        "menu_0": "  0 — Anleitung anzeigen",
+        "menu_1": "  1 — Datei in Video kodieren",
+        "menu_2": "  2 — Video in Datei dekodieren",
+        "menu_3": "  3 — Beenden",
+        "enter_choice": "\nWähle 0-3: ",
+        "instr_title": "INSTRUCTIONS",
+        "instr_body": (
+            "How it works:\n"
+            "  • The program converts any file into a video (MP4) and back.\n"
+            "  • Data is encoded as colored blocks (16 colors = 4 bits per block).\n"
+            "  • Optional authenticated encryption with a key.\n\n"
+            "File selection (IMPORTANT):\n"
+            "  • The program does NOT guess files on its own.\n"
+            "  • For encoding you must EXPLICITLY choose an input file (paste a path or open the file picker).\n"
+            "  • For decoding you must explicitly choose the video and the output folder.\n"
+            "  • If a default file is found in the current folder (input.* / output.mp4 / key.txt),\n"
+            "    the program will only suggest it — you decide.\n\n"
+            "Default auto-detection (suggestion only):\n"
+            "  • Key: key.txt in the launch folder (suggested if present).\n"
+            "  • Input file for encoding: first suitable file in the launch folder (suggested).\n"
+            "  • Output video: output.mp4 (suggested).\n\n"
+            "Tips:\n"
+            "  • Install ffmpeg for reliable MP4 output.\n"
+            "  • Do not alter format parameters, or compatibility will break.\n"
+            "  • On Windows you can drag & drop a file into the terminal to paste its path."
+        ),
+        "press_enter": "\nEnter drücken, um zum Menü zurückzukehren...",
+        "goodbye": "👋 Tschüss",
+        "unknown_choice": "❌ Unknown choice: {choice}",
+        "file_not_found": "❌ File not found or it is a directory: {path}",
+        "video_not_found": "❌ Video file not found: {path}",
+        "dir_not_found": "❌ Folder not found: {path}",
+        "pick_input": "Enter path to the file to encode (or press Enter to open file picker",
+        "pick_input_default": ", Enter with no input = use default [{default}]",
+        "pick_input_end": "): ",
+        "pick_output": "Enter output video name/path [{default}]: ",
+        "pick_video": "Enter path to the video to decode (or press Enter to open file picker",
+        "pick_dir": "Enter output folder [{default}]: ",
+        "use_default": "Using default: {path}",
+        "no_default": "No suitable default file found — please provide a path manually.",
+        "picker_fail": "⚠️ File picker unavailable ({err}). Please paste the path manually.",
+        "picker_title_in": "Select input file",
+        "picker_title_video": "Select video to decode",
+        "picker_title_dir": "Select output folder",
+        "picker_title_out": "Select where to save the video",
+        "key_loaded": "🔑 Schlüssel geladen von {path}",
+        "key_empty": "⚠️ File {path} is empty",
+        "key_not_found": "ℹ️ key.txt nicht gefunden, Verschlüsselung aus",
+        "key_error": "⚠️ Error reading key: {err}",
+        "key_prompt": "Enter path to key.txt manually? (Enter = skip / use default): ",
+        "enc_title": "🔐 DATEI KODIEREN",
+        "dec_title": "🔓 VIDEO DEKODIEREN",
+        "file_label": "📄 Datei: {name}",
+        "size_label": "📊 Größe: {n} Bytes",
+        "encrypted": "🔒 Daten verschlüsselt",
+        "decrypted": "🔓 Daten entschlüsselt",
+        "no_decrypt": "⚠️ Daten nicht entschlüsselt",
+        "header_label": "📋 Header: {header}",
+        "total_blocks": "🎨 Total blocks: {n}",
+        "eof_blocks": "🏁 EOF marker: {n} blocks",
+        "frames_needed": "🎬 Frames needed: {n}",
+        "duration": "⏱️  Video duration: {sec:.1f} sec",
+        "temp_dir": "📁 Temp folder: {path}",
+        "frame_progress": "\n🖼️  Frame {cur}/{total}",
+        "shield_frames": "\n🛡️  Creating shield frames...",
+        "shield_frame": "  🟦 Shield frame {i}/5",
+        "converting": "\n🎞️  Converting to MP4...",
+        "ffmpeg_ok": "✅ FFmpeg conversion succeeded",
+        "ffmpeg_fail": "⚠️ FFmpeg unavailable, falling back to OpenCV...",
+        "tmp_deleted": "🧹 Temp files removed",
+        "video_saved": "\n✅ Video gespeichert: {path}",
+        "video_info": "📊 Size: {size} bytes ({mb:.2f} MB)",
+        "frames_info": "🎬 Frames: {n}",
+        "dur_info": "⏱️  Duration: {sec:.1f} sec",
+        "open_fail": "❌ Video konnte nicht geöffnet werden",
+        "stat_frames": "📹 Total frames: {n}",
+        "stat_fps": "📹 FPS: {fps}",
+        "stat_res": "📹 Resolution: {w}x{h}",
+        "progress": "  Progress: {cur}/{total} | Speed: {speed:.1f} fps | Cache: {cache:.1f}%",
+        "stats": "\n📊 Stats: {blocks} blocks in {sec:.1f} sec",
+        "cache_stats": "  🎯 Cache: {hits} hits, {misses} misses",
+        "frames_processed": "  🔄 Frames processed: {n}",
+        "bytes_got": "📦 Bytes received: {n}",
+        "eof_found": "✅ EOF marker found at position {pos}",
+        "bytes_after": "📦 Bytes after trim: {n}",
+        "eof_not_found": "⚠️ EOF-Markierung nicht gefunden",
+        "header_found": "\n✅ Header found: {name}, size: {size} bytes",
+        "restored": "\n✅ Datei wiederhergestellt: {path}",
+        "restored_size": "📊 Größe: {n} Bytes",
+        "size_match": "✅ Größe stimmt überein",
+        "size_mismatch": "⚠️ Größe stimmt nicht: {got} != {expected}",
+        "header_not_found": "❌ Header nicht gefunden",
+        "saved_raw": "\n💾 Data saved: {path}",
+        "enc_banner": "🎬 YouTube ENCODER (6 FPS)",
+        "dec_banner": "🎬 YouTube DECODER",
+        "grid_info": "📊 Grid: {bx} x {by} blocks",
+        "fps_info": "🎞️  FPS: {fps}",
+        "enc_info": "🔐 Encryption: {state}",
+        "on": "ON",
+        "off": "OFF",
+        "key_info": "🔐 Key: {state}",
+        "key_yes": "YES",
+        "key_no": "NO",
+        "key_required": "Sie haben den Verschlüsselungsschlüssel nicht eingegeben.",
+    },
+    "pt": {
+        "choose_lang": "Escolha o idioma / Choose language:",
+        "lang_opt": "  1 — Українська\n  2 — English\n  3 — Русский",
+        "lang_prompt": "Digite o número [1]: ",
+        "title": "🗂️ YouTube File Storage (6 FPS)",
+        "menu_prompt": "O que você quer fazer?",
+        "menu_0": "  0 — Mostrar instruções",
+        "menu_1": "  1 — Codificar arquivo em vídeo",
+        "menu_2": "  2 — Decodificar vídeo em arquivo",
+        "menu_3": "  3 — Sair",
+        "enter_choice": "\nEscolha 0-3: ",
+        "instr_title": "INSTRUCTIONS",
+        "instr_body": (
+            "How it works:\n"
+            "  • The program converts any file into a video (MP4) and back.\n"
+            "  • Data is encoded as colored blocks (16 colors = 4 bits per block).\n"
+            "  • Optional authenticated encryption with a key.\n\n"
+            "File selection (IMPORTANT):\n"
+            "  • The program does NOT guess files on its own.\n"
+            "  • For encoding you must EXPLICITLY choose an input file (paste a path or open the file picker).\n"
+            "  • For decoding you must explicitly choose the video and the output folder.\n"
+            "  • If a default file is found in the current folder (input.* / output.mp4 / key.txt),\n"
+            "    the program will only suggest it — you decide.\n\n"
+            "Default auto-detection (suggestion only):\n"
+            "  • Key: key.txt in the launch folder (suggested if present).\n"
+            "  • Input file for encoding: first suitable file in the launch folder (suggested).\n"
+            "  • Output video: output.mp4 (suggested).\n\n"
+            "Tips:\n"
+            "  • Install ffmpeg for reliable MP4 output.\n"
+            "  • Do not alter format parameters, or compatibility will break.\n"
+            "  • On Windows you can drag & drop a file into the terminal to paste its path."
+        ),
+        "press_enter": "\nPressione Enter para voltar ao menu...",
+        "goodbye": "👋 Tchau",
+        "unknown_choice": "❌ Unknown choice: {choice}",
+        "file_not_found": "❌ File not found or it is a directory: {path}",
+        "video_not_found": "❌ Video file not found: {path}",
+        "dir_not_found": "❌ Folder not found: {path}",
+        "pick_input": "Enter path to the file to encode (or press Enter to open file picker",
+        "pick_input_default": ", Enter with no input = use default [{default}]",
+        "pick_input_end": "): ",
+        "pick_output": "Enter output video name/path [{default}]: ",
+        "pick_video": "Enter path to the video to decode (or press Enter to open file picker",
+        "pick_dir": "Enter output folder [{default}]: ",
+        "use_default": "Using default: {path}",
+        "no_default": "No suitable default file found — please provide a path manually.",
+        "picker_fail": "⚠️ File picker unavailable ({err}). Please paste the path manually.",
+        "picker_title_in": "Select input file",
+        "picker_title_video": "Select video to decode",
+        "picker_title_dir": "Select output folder",
+        "picker_title_out": "Select where to save the video",
+        "key_loaded": "🔑 Chave carregada de {path}",
+        "key_empty": "⚠️ File {path} is empty",
+        "key_not_found": "ℹ️ key.txt não encontrado, criptografia desativada",
+        "key_error": "⚠️ Error reading key: {err}",
+        "key_prompt": "Enter path to key.txt manually? (Enter = skip / use default): ",
+        "enc_title": "🔐 CODIFICAR ARQUIVO",
+        "dec_title": "🔓 DECODIFICAR VÍDEO",
+        "file_label": "📄 Arquivo: {name}",
+        "size_label": "📊 Tamanho: {n} bytes",
+        "encrypted": "🔒 Dados criptografados",
+        "decrypted": "🔓 Dados descriptografados",
+        "no_decrypt": "⚠️ Data not decrypted",
+        "header_label": "📋 Header: {header}",
+        "total_blocks": "🎨 Total blocks: {n}",
+        "eof_blocks": "🏁 EOF marker: {n} blocks",
+        "frames_needed": "🎬 Frames needed: {n}",
+        "duration": "⏱️  Video duration: {sec:.1f} sec",
+        "temp_dir": "📁 Temp folder: {path}",
+        "frame_progress": "\n🖼️  Frame {cur}/{total}",
+        "shield_frames": "\n🛡️  Creating shield frames...",
+        "shield_frame": "  🟦 Shield frame {i}/5",
+        "converting": "\n🎞️  Converting to MP4...",
+        "ffmpeg_ok": "✅ FFmpeg conversion succeeded",
+        "ffmpeg_fail": "⚠️ FFmpeg unavailable, falling back to OpenCV...",
+        "tmp_deleted": "🧹 Temp files removed",
+        "video_saved": "\n✅ Vídeo salvo: {path}",
+        "video_info": "📊 Size: {size} bytes ({mb:.2f} MB)",
+        "frames_info": "🎬 Frames: {n}",
+        "dur_info": "⏱️  Duration: {sec:.1f} sec",
+        "open_fail": "❌ Não foi possível abrir o vídeo",
+        "stat_frames": "📹 Total frames: {n}",
+        "stat_fps": "📹 FPS: {fps}",
+        "stat_res": "📹 Resolution: {w}x{h}",
+        "progress": "  Progress: {cur}/{total} | Speed: {speed:.1f} fps | Cache: {cache:.1f}%",
+        "stats": "\n📊 Stats: {blocks} blocks in {sec:.1f} sec",
+        "cache_stats": "  🎯 Cache: {hits} hits, {misses} misses",
+        "frames_processed": "  🔄 Frames processed: {n}",
+        "bytes_got": "📦 Bytes received: {n}",
+        "eof_found": "✅ EOF marker found at position {pos}",
+        "bytes_after": "📦 Bytes after trim: {n}",
+        "eof_not_found": "⚠️ EOF marker not found",
+        "header_found": "\n✅ Header found: {name}, size: {size} bytes",
+        "restored": "\n✅ Arquivo restaurado: {path}",
+        "restored_size": "📏 Size: {n} bytes",
+        "size_match": "✅ Size matches original",
+        "size_mismatch": "⚠️ Size mismatch: {got} != {expected}",
+        "header_not_found": "❌ Cabeçalho não encontrado",
+        "saved_raw": "\n💾 Data saved: {path}",
+        "enc_banner": "🎬 YouTube ENCODER (6 FPS)",
+        "dec_banner": "🎬 YouTube DECODER",
+        "grid_info": "📊 Grid: {bx} x {by} blocks",
+        "fps_info": "🎞️  FPS: {fps}",
+        "enc_info": "🔐 Encryption: {state}",
+        "on": "ON",
+        "off": "OFF",
+        "key_info": "🔐 Key: {state}",
+        "key_yes": "YES",
+        "key_no": "NO",
+        "key_required": "Você não inseriu a chave de criptografia.",
+    },
+    "pl": {
+        "choose_lang": "Wybierz język / Choose language:",
+        "lang_opt": "  1 — Українська\n  2 — English\n  3 — Русский",
+        "lang_prompt": "Wpisz numer [1]: ",
+        "title": "🗂️ YouTube File Storage (6 FPS)",
+        "menu_prompt": "Co chcesz zrobić?",
+        "menu_0": "  0 — Pokaż instrukcje",
+        "menu_1": "  1 — Zakoduj plik do wideo",
+        "menu_2": "  2 — Zdekoduj wideo do pliku",
+        "menu_3": "  3 — Wyjście",
+        "enter_choice": "\nWybierz 0-3: ",
+        "instr_title": "INSTRUCTIONS",
+        "instr_body": (
+            "How it works:\n"
+            "  • The program converts any file into a video (MP4) and back.\n"
+            "  • Data is encoded as colored blocks (16 colors = 4 bits per block).\n"
+            "  • Optional authenticated encryption with a key.\n\n"
+            "File selection (IMPORTANT):\n"
+            "  • The program does NOT guess files on its own.\n"
+            "  • For encoding you must EXPLICITLY choose an input file (paste a path or open the file picker).\n"
+            "  • For decoding you must explicitly choose the video and the output folder.\n"
+            "  • If a default file is found in the current folder (input.* / output.mp4 / key.txt),\n"
+            "    the program will only suggest it — you decide.\n\n"
+            "Default auto-detection (suggestion only):\n"
+            "  • Key: key.txt in the launch folder (suggested if present).\n"
+            "  • Input file for encoding: first suitable file in the launch folder (suggested).\n"
+            "  • Output video: output.mp4 (suggested).\n\n"
+            "Tips:\n"
+            "  • Install ffmpeg for reliable MP4 output.\n"
+            "  • Do not alter format parameters, or compatibility will break.\n"
+            "  • On Windows you can drag & drop a file into the terminal to paste its path."
+        ),
+        "press_enter": "\nNaciśnij Enter, aby wrócić do menu...",
+        "goodbye": "👋 Cześć",
+        "unknown_choice": "❌ Unknown choice: {choice}",
+        "file_not_found": "❌ File not found or it is a directory: {path}",
+        "video_not_found": "❌ Video file not found: {path}",
+        "dir_not_found": "❌ Folder not found: {path}",
+        "pick_input": "Enter path to the file to encode (or press Enter to open file picker",
+        "pick_input_default": ", Enter with no input = use default [{default}]",
+        "pick_input_end": "): ",
+        "pick_output": "Enter output video name/path [{default}]: ",
+        "pick_video": "Enter path to the video to decode (or press Enter to open file picker",
+        "pick_dir": "Enter output folder [{default}]: ",
+        "use_default": "Using default: {path}",
+        "no_default": "No suitable default file found — please provide a path manually.",
+        "picker_fail": "⚠️ File picker unavailable ({err}). Please paste the path manually.",
+        "picker_title_in": "Select input file",
+        "picker_title_video": "Select video to decode",
+        "picker_title_dir": "Select output folder",
+        "picker_title_out": "Select where to save the video",
+        "key_loaded": "🔑 Klucz wczytany z {path}",
+        "key_empty": "⚠️ File {path} is empty",
+        "key_not_found": "ℹ️ Nie znaleziono key.txt, szyfrowanie wyłączone",
+        "key_error": "⚠️ Error reading key: {err}",
+        "key_prompt": "Enter path to key.txt manually? (Enter = skip / use default): ",
+        "enc_title": "🔐 KODOWANIE PLIKU",
+        "dec_title": "🔓 DEKODOWANIE WIDEO",
+        "file_label": "📄 Plik: {name}",
+        "size_label": "📊 Rozmiar: {n} bajtów",
+        "encrypted": "🔒 Dane zaszyfrowane",
+        "decrypted": "🔓 Dane odszyfrowane",
+        "no_decrypt": "⚠️ Data not decrypted",
+        "header_label": "📋 Header: {header}",
+        "total_blocks": "🎨 Total blocks: {n}",
+        "eof_blocks": "🏁 EOF marker: {n} blocks",
+        "frames_needed": "🎬 Frames needed: {n}",
+        "duration": "⏱️  Video duration: {sec:.1f} sec",
+        "temp_dir": "📁 Temp folder: {path}",
+        "frame_progress": "\n🖼️  Frame {cur}/{total}",
+        "shield_frames": "\n🛡️  Creating shield frames...",
+        "shield_frame": "  🟦 Shield frame {i}/5",
+        "converting": "\n🎞️  Converting to MP4...",
+        "ffmpeg_ok": "✅ FFmpeg conversion succeeded",
+        "ffmpeg_fail": "⚠️ FFmpeg unavailable, falling back to OpenCV...",
+        "tmp_deleted": "🧹 Temp files removed",
+        "video_saved": "\n✅ Wideo zapisane: {path}",
+        "video_info": "📊 Size: {size} bytes ({mb:.2f} MB)",
+        "frames_info": "🎬 Frames: {n}",
+        "dur_info": "⏱️  Duration: {sec:.1f} sec",
+        "open_fail": "❌ Nie można otworzyć wideo",
+        "stat_frames": "📹 Total frames: {n}",
+        "stat_fps": "📹 FPS: {fps}",
+        "stat_res": "📹 Resolution: {w}x{h}",
+        "progress": "  Progress: {cur}/{total} | Speed: {speed:.1f} fps | Cache: {cache:.1f}%",
+        "stats": "\n📊 Stats: {blocks} blocks in {sec:.1f} sec",
+        "cache_stats": "  🎯 Cache: {hits} hits, {misses} misses",
+        "frames_processed": "  🔄 Frames processed: {n}",
+        "bytes_got": "📦 Bytes received: {n}",
+        "eof_found": "✅ EOF marker found at position {pos}",
+        "bytes_after": "📦 Bytes after trim: {n}",
+        "eof_not_found": "⚠️ EOF marker not found",
+        "header_found": "\n✅ Header found: {name}, size: {size} bytes",
+        "restored": "\n✅ Plik przywrócony: {path}",
+        "restored_size": "📏 Size: {n} bytes",
+        "size_match": "✅ Size matches original",
+        "size_mismatch": "⚠️ Size mismatch: {got} != {expected}",
+        "header_not_found": "❌ Nie znaleziono nagłówka",
+        "saved_raw": "\n💾 Data saved: {path}",
+        "enc_banner": "🎬 YouTube ENCODER (6 FPS)",
+        "dec_banner": "🎬 YouTube DECODER",
+        "grid_info": "📊 Grid: {bx} x {by} blocks",
+        "fps_info": "🎞️  FPS: {fps}",
+        "enc_info": "🔐 Encryption: {state}",
+        "on": "ON",
+        "off": "OFF",
+        "key_info": "🔐 Key: {state}",
+        "key_yes": "YES",
+        "key_no": "NO",
+        "key_required": "Nie wpisano klucza szyfrowania.",
+    },
+    "tr": {
+        "choose_lang": "Dil seçin / Choose language:",
+        "lang_opt": "  1 — Українська\n  2 — English\n  3 — Русский",
+        "lang_prompt": "Numara girin [1]: ",
+        "title": "🗂️ YouTube File Storage (6 FPS)",
+        "menu_prompt": "Ne yapmak istiyorsunuz?",
+        "menu_0": "  0 — Talimatları göster",
+        "menu_1": "  1 — Dosyayı videoya kodla",
+        "menu_2": "  2 — Videoyu dosyaya çöz",
+        "menu_3": "  3 — Çıkış",
+        "enter_choice": "\n0-3 seçin: ",
+        "instr_title": "INSTRUCTIONS",
+        "instr_body": (
+            "How it works:\n"
+            "  • The program converts any file into a video (MP4) and back.\n"
+            "  • Data is encoded as colored blocks (16 colors = 4 bits per block).\n"
+            "  • Optional authenticated encryption with a key.\n\n"
+            "File selection (IMPORTANT):\n"
+            "  • The program does NOT guess files on its own.\n"
+            "  • For encoding you must EXPLICITLY choose an input file (paste a path or open the file picker).\n"
+            "  • For decoding you must explicitly choose the video and the output folder.\n"
+            "  • If a default file is found in the current folder (input.* / output.mp4 / key.txt),\n"
+            "    the program will only suggest it — you decide.\n\n"
+            "Default auto-detection (suggestion only):\n"
+            "  • Key: key.txt in the launch folder (suggested if present).\n"
+            "  • Input file for encoding: first suitable file in the launch folder (suggested).\n"
+            "  • Output video: output.mp4 (suggested).\n\n"
+            "Tips:\n"
+            "  • Install ffmpeg for reliable MP4 output.\n"
+            "  • Do not alter format parameters, or compatibility will break.\n"
+            "  • On Windows you can drag & drop a file into the terminal to paste its path."
+        ),
+        "press_enter": "\nMenüye dönmek için Enter...",
+        "goodbye": "👋 Hoşça kal",
+        "unknown_choice": "❌ Unknown choice: {choice}",
+        "file_not_found": "❌ File not found or it is a directory: {path}",
+        "video_not_found": "❌ Video file not found: {path}",
+        "dir_not_found": "❌ Folder not found: {path}",
+        "pick_input": "Enter path to the file to encode (or press Enter to open file picker",
+        "pick_input_default": ", Enter with no input = use default [{default}]",
+        "pick_input_end": "): ",
+        "pick_output": "Enter output video name/path [{default}]: ",
+        "pick_video": "Enter path to the video to decode (or press Enter to open file picker",
+        "pick_dir": "Enter output folder [{default}]: ",
+        "use_default": "Using default: {path}",
+        "no_default": "No suitable default file found — please provide a path manually.",
+        "picker_fail": "⚠️ File picker unavailable ({err}). Please paste the path manually.",
+        "picker_title_in": "Select input file",
+        "picker_title_video": "Select video to decode",
+        "picker_title_dir": "Select output folder",
+        "picker_title_out": "Select where to save the video",
+        "key_loaded": "🔑 Anahtar yüklendi: {path}",
+        "key_empty": "⚠️ File {path} is empty",
+        "key_not_found": "ℹ️ key.txt bulunamadı, şifreleme kapalı",
+        "key_error": "⚠️ Error reading key: {err}",
+        "key_prompt": "Enter path to key.txt manually? (Enter = skip / use default): ",
+        "enc_title": "🔐 DOSYA KODLAMA",
+        "dec_title": "🔓 VİDEO ÇÖZME",
+        "file_label": "📄 Dosya: {name}",
+        "size_label": "📊 Boyut: {n} bayt",
+        "encrypted": "🔒 Veri şifrelendi",
+        "decrypted": "🔓 Veri çözüldü",
+        "no_decrypt": "⚠️ Data not decrypted",
+        "header_label": "📋 Header: {header}",
+        "total_blocks": "🎨 Total blocks: {n}",
+        "eof_blocks": "🏁 EOF marker: {n} blocks",
+        "frames_needed": "🎬 Frames needed: {n}",
+        "duration": "⏱️  Video duration: {sec:.1f} sec",
+        "temp_dir": "📁 Temp folder: {path}",
+        "frame_progress": "\n🖼️  Frame {cur}/{total}",
+        "shield_frames": "\n🛡️  Creating shield frames...",
+        "shield_frame": "  🟦 Shield frame {i}/5",
+        "converting": "\n🎞️  Converting to MP4...",
+        "ffmpeg_ok": "✅ FFmpeg conversion succeeded",
+        "ffmpeg_fail": "⚠️ FFmpeg unavailable, falling back to OpenCV...",
+        "tmp_deleted": "🧹 Temp files removed",
+        "video_saved": "\n✅ Video kaydedildi: {path}",
+        "video_info": "📊 Size: {size} bytes ({mb:.2f} MB)",
+        "frames_info": "🎬 Frames: {n}",
+        "dur_info": "⏱️  Duration: {sec:.1f} sec",
+        "open_fail": "❌ Video açılamadı",
+        "stat_frames": "📹 Total frames: {n}",
+        "stat_fps": "📹 FPS: {fps}",
+        "stat_res": "📹 Resolution: {w}x{h}",
+        "progress": "  Progress: {cur}/{total} | Speed: {speed:.1f} fps | Cache: {cache:.1f}%",
+        "stats": "\n📊 Stats: {blocks} blocks in {sec:.1f} sec",
+        "cache_stats": "  🎯 Cache: {hits} hits, {misses} misses",
+        "frames_processed": "  🔄 Frames processed: {n}",
+        "bytes_got": "📦 Bytes received: {n}",
+        "eof_found": "✅ EOF marker found at position {pos}",
+        "bytes_after": "📦 Bytes after trim: {n}",
+        "eof_not_found": "⚠️ EOF marker not found",
+        "header_found": "\n✅ Header found: {name}, size: {size} bytes",
+        "restored": "\n✅ Dosya geri yüklendi: {path}",
+        "restored_size": "📏 Size: {n} bytes",
+        "size_match": "✅ Size matches original",
+        "size_mismatch": "⚠️ Size mismatch: {got} != {expected}",
+        "header_not_found": "❌ Başlık bulunamadı",
+        "saved_raw": "\n💾 Data saved: {path}",
+        "enc_banner": "🎬 YouTube ENCODER (6 FPS)",
+        "dec_banner": "🎬 YouTube DECODER",
+        "grid_info": "📊 Grid: {bx} x {by} blocks",
+        "fps_info": "🎞️  FPS: {fps}",
+        "enc_info": "🔐 Encryption: {state}",
+        "on": "ON",
+        "off": "OFF",
+        "key_info": "🔐 Key: {state}",
+        "key_yes": "YES",
+        "key_no": "NO",
+        "key_required": "Şifreleme anahtarını girmediniz.",
+    },
+    "it": {
+        "choose_lang": "Scegli la lingua / Choose language:",
+        "lang_opt": "  1 — Українська\n  2 — English\n  3 — Русский",
+        "lang_prompt": "Inserisci numero [1]: ",
+        "title": "🗂️ YouTube File Storage (6 FPS)",
+        "menu_prompt": "Cosa vuoi fare?",
+        "menu_0": "  0 — Mostra istruzioni",
+        "menu_1": "  1 — Codifica file in video",
+        "menu_2": "  2 — Decodifica video in file",
+        "menu_3": "  3 — Esci",
+        "enter_choice": "\nScegli 0-3: ",
+        "instr_title": "INSTRUCTIONS",
+        "instr_body": (
+            "How it works:\n"
+            "  • The program converts any file into a video (MP4) and back.\n"
+            "  • Data is encoded as colored blocks (16 colors = 4 bits per block).\n"
+            "  • Optional authenticated encryption with a key.\n\n"
+            "File selection (IMPORTANT):\n"
+            "  • The program does NOT guess files on its own.\n"
+            "  • For encoding you must EXPLICITLY choose an input file (paste a path or open the file picker).\n"
+            "  • For decoding you must explicitly choose the video and the output folder.\n"
+            "  • If a default file is found in the current folder (input.* / output.mp4 / key.txt),\n"
+            "    the program will only suggest it — you decide.\n\n"
+            "Default auto-detection (suggestion only):\n"
+            "  • Key: key.txt in the launch folder (suggested if present).\n"
+            "  • Input file for encoding: first suitable file in the launch folder (suggested).\n"
+            "  • Output video: output.mp4 (suggested).\n\n"
+            "Tips:\n"
+            "  • Install ffmpeg for reliable MP4 output.\n"
+            "  • Do not alter format parameters, or compatibility will break.\n"
+            "  • On Windows you can drag & drop a file into the terminal to paste its path."
+        ),
+        "press_enter": "\nPremi Invio per tornare al menu...",
+        "goodbye": "👋 Ciao",
+        "unknown_choice": "❌ Unknown choice: {choice}",
+        "file_not_found": "❌ File not found or it is a directory: {path}",
+        "video_not_found": "❌ Video file not found: {path}",
+        "dir_not_found": "❌ Folder not found: {path}",
+        "pick_input": "Enter path to the file to encode (or press Enter to open file picker",
+        "pick_input_default": ", Enter with no input = use default [{default}]",
+        "pick_input_end": "): ",
+        "pick_output": "Enter output video name/path [{default}]: ",
+        "pick_video": "Enter path to the video to decode (or press Enter to open file picker",
+        "pick_dir": "Enter output folder [{default}]: ",
+        "use_default": "Using default: {path}",
+        "no_default": "No suitable default file found — please provide a path manually.",
+        "picker_fail": "⚠️ File picker unavailable ({err}). Please paste the path manually.",
+        "picker_title_in": "Select input file",
+        "picker_title_video": "Select video to decode",
+        "picker_title_dir": "Select output folder",
+        "picker_title_out": "Select where to save the video",
+        "key_loaded": "🔑 Chiave caricata da {path}",
+        "key_empty": "⚠️ File {path} is empty",
+        "key_not_found": "ℹ️ key.txt non trovato, crittografia disattivata",
+        "key_error": "⚠️ Error reading key: {err}",
+        "key_prompt": "Enter path to key.txt manually? (Enter = skip / use default): ",
+        "enc_title": "🔐 CODIFICA FILE",
+        "dec_title": "🔓 DECODIFICA VIDEO",
+        "file_label": "📄 File: {name}",
+        "size_label": "📊 Dimensione: {n} byte",
+        "encrypted": "🔒 Dati crittografati",
+        "decrypted": "🔓 Dati decrittografati",
+        "no_decrypt": "⚠️ Data not decrypted",
+        "header_label": "📋 Header: {header}",
+        "total_blocks": "🎨 Total blocks: {n}",
+        "eof_blocks": "🏁 EOF marker: {n} blocks",
+        "frames_needed": "🎬 Frames needed: {n}",
+        "duration": "⏱️  Video duration: {sec:.1f} sec",
+        "temp_dir": "📁 Temp folder: {path}",
+        "frame_progress": "\n🖼️  Frame {cur}/{total}",
+        "shield_frames": "\n🛡️  Creating shield frames...",
+        "shield_frame": "  🟦 Shield frame {i}/5",
+        "converting": "\n🎞️  Converting to MP4...",
+        "ffmpeg_ok": "✅ FFmpeg conversion succeeded",
+        "ffmpeg_fail": "⚠️ FFmpeg unavailable, falling back to OpenCV...",
+        "tmp_deleted": "🧹 Temp files removed",
+        "video_saved": "\n✅ Video salvato: {path}",
+        "video_info": "📊 Size: {size} bytes ({mb:.2f} MB)",
+        "frames_info": "🎬 Frames: {n}",
+        "dur_info": "⏱️  Duration: {sec:.1f} sec",
+        "open_fail": "❌ Impossibile aprire il video",
+        "stat_frames": "📹 Total frames: {n}",
+        "stat_fps": "📹 FPS: {fps}",
+        "stat_res": "📹 Resolution: {w}x{h}",
+        "progress": "  Progress: {cur}/{total} | Speed: {speed:.1f} fps | Cache: {cache:.1f}%",
+        "stats": "\n📊 Stats: {blocks} blocks in {sec:.1f} sec",
+        "cache_stats": "  🎯 Cache: {hits} hits, {misses} misses",
+        "frames_processed": "  🔄 Frames processed: {n}",
+        "bytes_got": "📦 Bytes received: {n}",
+        "eof_found": "✅ EOF marker found at position {pos}",
+        "bytes_after": "📦 Bytes after trim: {n}",
+        "eof_not_found": "⚠️ EOF marker not found",
+        "header_found": "\n✅ Header found: {name}, size: {size} bytes",
+        "restored": "\n✅ File ripristinato: {path}",
+        "restored_size": "📏 Size: {n} bytes",
+        "size_match": "✅ Size matches original",
+        "size_mismatch": "⚠️ Size mismatch: {got} != {expected}",
+        "header_not_found": "❌ Intestazione non trovata",
+        "saved_raw": "\n💾 Data saved: {path}",
+        "enc_banner": "🎬 YouTube ENCODER (6 FPS)",
+        "dec_banner": "🎬 YouTube DECODER",
+        "grid_info": "📊 Grid: {bx} x {by} blocks",
+        "fps_info": "🎞️  FPS: {fps}",
+        "enc_info": "🔐 Encryption: {state}",
+        "on": "ON",
+        "off": "OFF",
+        "key_info": "🔐 Key: {state}",
+        "key_yes": "YES",
+        "key_no": "NO",
+        "key_required": "Non hai inserito la chiave di crittografia.",
+    },
+    "zh": {
+        "choose_lang": "选择语言 / Choose language:",
+        "lang_opt": "  1 — Українська\n  2 — English\n  3 — Русский",
+        "lang_prompt": "输入编号 [1]: ",
+        "title": "🗂️ YouTube File Storage (6 FPS)",
+        "menu_prompt": "你想做什么？",
+        "menu_0": "  0 — 显示说明",
+        "menu_1": "  1 — 将文件编码为视频",
+        "menu_2": "  2 — 将视频解码为文件",
+        "menu_3": "  3 — 退出",
+        "enter_choice": "\n输入 0-3: ",
+        "instr_title": "INSTRUCTIONS",
+        "instr_body": (
+            "How it works:\n"
+            "  • The program converts any file into a video (MP4) and back.\n"
+            "  • Data is encoded as colored blocks (16 colors = 4 bits per block).\n"
+            "  • Optional authenticated encryption with a key.\n\n"
+            "File selection (IMPORTANT):\n"
+            "  • The program does NOT guess files on its own.\n"
+            "  • For encoding you must EXPLICITLY choose an input file (paste a path or open the file picker).\n"
+            "  • For decoding you must explicitly choose the video and the output folder.\n"
+            "  • If a default file is found in the current folder (input.* / output.mp4 / key.txt),\n"
+            "    the program will only suggest it — you decide.\n\n"
+            "Default auto-detection (suggestion only):\n"
+            "  • Key: key.txt in the launch folder (suggested if present).\n"
+            "  • Input file for encoding: first suitable file in the launch folder (suggested).\n"
+            "  • Output video: output.mp4 (suggested).\n\n"
+            "Tips:\n"
+            "  • Install ffmpeg for reliable MP4 output.\n"
+            "  • Do not alter format parameters, or compatibility will break.\n"
+            "  • On Windows you can drag & drop a file into the terminal to paste its path."
+        ),
+        "press_enter": "\n按 Enter 返回菜单...",
+        "goodbye": "👋 再见",
+        "unknown_choice": "❌ Unknown choice: {choice}",
+        "file_not_found": "❌ File not found or it is a directory: {path}",
+        "video_not_found": "❌ Video file not found: {path}",
+        "dir_not_found": "❌ Folder not found: {path}",
+        "pick_input": "Enter path to the file to encode (or press Enter to open file picker",
+        "pick_input_default": ", Enter with no input = use default [{default}]",
+        "pick_input_end": "): ",
+        "pick_output": "Enter output video name/path [{default}]: ",
+        "pick_video": "Enter path to the video to decode (or press Enter to open file picker",
+        "pick_dir": "Enter output folder [{default}]: ",
+        "use_default": "Using default: {path}",
+        "no_default": "No suitable default file found — please provide a path manually.",
+        "picker_fail": "⚠️ File picker unavailable ({err}). Please paste the path manually.",
+        "picker_title_in": "Select input file",
+        "picker_title_video": "Select video to decode",
+        "picker_title_dir": "Select output folder",
+        "picker_title_out": "Select where to save the video",
+        "key_loaded": "🔑 已从 {path} 加载密钥",
+        "key_empty": "⚠️ File {path} is empty",
+        "key_not_found": "ℹ️ 未找到 key.txt，已禁用加密",
+        "key_error": "⚠️ Error reading key: {err}",
+        "key_prompt": "Enter path to key.txt manually? (Enter = skip / use default): ",
+        "enc_title": "🔐 编码文件",
+        "dec_title": "🔓 解码视频",
+        "file_label": "📄 文件：{name}",
+        "size_label": "📊 大小：{n} 字节",
+        "encrypted": "🔒 数据已加密",
+        "decrypted": "🔓 数据已解密",
+        "no_decrypt": "⚠️ Data not decrypted",
+        "header_label": "📋 Header: {header}",
+        "total_blocks": "🎨 Total blocks: {n}",
+        "eof_blocks": "🏁 EOF marker: {n} blocks",
+        "frames_needed": "🎬 Frames needed: {n}",
+        "duration": "⏱️  Video duration: {sec:.1f} sec",
+        "temp_dir": "📁 Temp folder: {path}",
+        "frame_progress": "\n🖼️  Frame {cur}/{total}",
+        "shield_frames": "\n🛡️  Creating shield frames...",
+        "shield_frame": "  🟦 Shield frame {i}/5",
+        "converting": "\n🎞️  Converting to MP4...",
+        "ffmpeg_ok": "✅ FFmpeg conversion succeeded",
+        "ffmpeg_fail": "⚠️ FFmpeg unavailable, falling back to OpenCV...",
+        "tmp_deleted": "🧹 Temp files removed",
+        "video_saved": "\n✅ 视频已保存：{path}",
+        "video_info": "📊 Size: {size} bytes ({mb:.2f} MB)",
+        "frames_info": "🎬 Frames: {n}",
+        "dur_info": "⏱️  Duration: {sec:.1f} sec",
+        "open_fail": "❌ 无法打开视频",
+        "stat_frames": "📹 Total frames: {n}",
+        "stat_fps": "📹 FPS: {fps}",
+        "stat_res": "📹 Resolution: {w}x{h}",
+        "progress": "  Progress: {cur}/{total} | Speed: {speed:.1f} fps | Cache: {cache:.1f}%",
+        "stats": "\n📊 Stats: {blocks} blocks in {sec:.1f} sec",
+        "cache_stats": "  🎯 Cache: {hits} hits, {misses} misses",
+        "frames_processed": "  🔄 Frames processed: {n}",
+        "bytes_got": "📦 Bytes received: {n}",
+        "eof_found": "✅ EOF marker found at position {pos}",
+        "bytes_after": "📦 Bytes after trim: {n}",
+        "eof_not_found": "⚠️ EOF marker not found",
+        "header_found": "\n✅ Header found: {name}, size: {size} bytes",
+        "restored": "\n✅ 文件已恢复：{path}",
+        "restored_size": "📏 Size: {n} bytes",
+        "size_match": "✅ Size matches original",
+        "size_mismatch": "⚠️ Size mismatch: {got} != {expected}",
+        "header_not_found": "❌ 未找到头部",
+        "saved_raw": "\n💾 Data saved: {path}",
+        "enc_banner": "🎬 YouTube ENCODER (6 FPS)",
+        "dec_banner": "🎬 YouTube DECODER",
+        "grid_info": "📊 Grid: {bx} x {by} blocks",
+        "fps_info": "🎞️  FPS: {fps}",
+        "enc_info": "🔐 Encryption: {state}",
+        "on": "ON",
+        "off": "OFF",
+        "key_info": "🔐 Key: {state}",
+        "key_yes": "YES",
+        "key_no": "NO",
+        "key_required": "您未输入加密密钥。",
+    },
+    "ja": {
+        "choose_lang": "言語を選択 / Choose language:",
+        "lang_opt": "  1 — Українська\n  2 — English\n  3 — Русский",
+        "lang_prompt": "番号を入力 [1]: ",
+        "title": "🗂️ YouTube File Storage (6 FPS)",
+        "menu_prompt": "何をしますか？",
+        "menu_0": "  0 — 説明を表示",
+        "menu_1": "  1 — ファイルを動画にエンコード",
+        "menu_2": "  2 — 動画をファイルにデコード",
+        "menu_3": "  3 — 終了",
+        "enter_choice": "\n0-3 を入力: ",
+        "instr_title": "INSTRUCTIONS",
+        "instr_body": (
+            "How it works:\n"
+            "  • The program converts any file into a video (MP4) and back.\n"
+            "  • Data is encoded as colored blocks (16 colors = 4 bits per block).\n"
+            "  • Optional authenticated encryption with a key.\n\n"
+            "File selection (IMPORTANT):\n"
+            "  • The program does NOT guess files on its own.\n"
+            "  • For encoding you must EXPLICITLY choose an input file (paste a path or open the file picker).\n"
+            "  • For decoding you must explicitly choose the video and the output folder.\n"
+            "  • If a default file is found in the current folder (input.* / output.mp4 / key.txt),\n"
+            "    the program will only suggest it — you decide.\n\n"
+            "Default auto-detection (suggestion only):\n"
+            "  • Key: key.txt in the launch folder (suggested if present).\n"
+            "  • Input file for encoding: first suitable file in the launch folder (suggested).\n"
+            "  • Output video: output.mp4 (suggested).\n\n"
+            "Tips:\n"
+            "  • Install ffmpeg for reliable MP4 output.\n"
+            "  • Do not alter format parameters, or compatibility will break.\n"
+            "  • On Windows you can drag & drop a file into the terminal to paste its path."
+        ),
+        "press_enter": "\nEnter でメニューに戻る...",
+        "goodbye": "👋 さようなら",
+        "unknown_choice": "❌ Unknown choice: {choice}",
+        "file_not_found": "❌ File not found or it is a directory: {path}",
+        "video_not_found": "❌ Video file not found: {path}",
+        "dir_not_found": "❌ Folder not found: {path}",
+        "pick_input": "Enter path to the file to encode (or press Enter to open file picker",
+        "pick_input_default": ", Enter with no input = use default [{default}]",
+        "pick_input_end": "): ",
+        "pick_output": "Enter output video name/path [{default}]: ",
+        "pick_video": "Enter path to the video to decode (or press Enter to open file picker",
+        "pick_dir": "Enter output folder [{default}]: ",
+        "use_default": "Using default: {path}",
+        "no_default": "No suitable default file found — please provide a path manually.",
+        "picker_fail": "⚠️ File picker unavailable ({err}). Please paste the path manually.",
+        "picker_title_in": "Select input file",
+        "picker_title_video": "Select video to decode",
+        "picker_title_dir": "Select output folder",
+        "picker_title_out": "Select where to save the video",
+        "key_loaded": "🔑 キーを読み込みました: {path}",
+        "key_empty": "⚠️ File {path} is empty",
+        "key_not_found": "ℹ️ key.txt が見つかりません。暗号化は無効です",
+        "key_error": "⚠️ Error reading key: {err}",
+        "key_prompt": "Enter path to key.txt manually? (Enter = skip / use default): ",
+        "enc_title": "🔐 ファイルをエンコード",
+        "dec_title": "🔓 動画をデコード",
+        "file_label": "📄 ファイル: {name}",
+        "size_label": "📊 サイズ: {n} バイト",
+        "encrypted": "🔒 データを暗号化しました",
+        "decrypted": "🔓 データを復号しました",
+        "no_decrypt": "⚠️ Data not decrypted",
+        "header_label": "📋 Header: {header}",
+        "total_blocks": "🎨 Total blocks: {n}",
+        "eof_blocks": "🏁 EOF marker: {n} blocks",
+        "frames_needed": "🎬 Frames needed: {n}",
+        "duration": "⏱️  Video duration: {sec:.1f} sec",
+        "temp_dir": "📁 Temp folder: {path}",
+        "frame_progress": "\n🖼️  Frame {cur}/{total}",
+        "shield_frames": "\n🛡️  Creating shield frames...",
+        "shield_frame": "  🟦 Shield frame {i}/5",
+        "converting": "\n🎞️  Converting to MP4...",
+        "ffmpeg_ok": "✅ FFmpeg conversion succeeded",
+        "ffmpeg_fail": "⚠️ FFmpeg unavailable, falling back to OpenCV...",
+        "tmp_deleted": "🧹 Temp files removed",
+        "video_saved": "\n✅ 動画を保存しました: {path}",
+        "video_info": "📊 Size: {size} bytes ({mb:.2f} MB)",
+        "frames_info": "🎬 Frames: {n}",
+        "dur_info": "⏱️  Duration: {sec:.1f} sec",
+        "open_fail": "❌ 動画を開けません",
+        "stat_frames": "📹 Total frames: {n}",
+        "stat_fps": "📹 FPS: {fps}",
+        "stat_res": "📹 Resolution: {w}x{h}",
+        "progress": "  Progress: {cur}/{total} | Speed: {speed:.1f} fps | Cache: {cache:.1f}%",
+        "stats": "\n📊 Stats: {blocks} blocks in {sec:.1f} sec",
+        "cache_stats": "  🎯 Cache: {hits} hits, {misses} misses",
+        "frames_processed": "  🔄 Frames processed: {n}",
+        "bytes_got": "📦 Bytes received: {n}",
+        "eof_found": "✅ EOF marker found at position {pos}",
+        "bytes_after": "📦 Bytes after trim: {n}",
+        "eof_not_found": "⚠️ EOF marker not found",
+        "header_found": "\n✅ Header found: {name}, size: {size} bytes",
+        "restored": "\n✅ ファイルを復元しました: {path}",
+        "restored_size": "📏 Size: {n} bytes",
+        "size_match": "✅ Size matches original",
+        "size_mismatch": "⚠️ Size mismatch: {got} != {expected}",
+        "header_not_found": "❌ ヘッダーが見つかりません",
+        "saved_raw": "\n💾 Data saved: {path}",
+        "enc_banner": "🎬 YouTube ENCODER (6 FPS)",
+        "dec_banner": "🎬 YouTube DECODER",
+        "grid_info": "📊 Grid: {bx} x {by} blocks",
+        "fps_info": "🎞️  FPS: {fps}",
+        "enc_info": "🔐 Encryption: {state}",
+        "on": "ON",
+        "off": "OFF",
+        "key_info": "🔐 Key: {state}",
+        "key_yes": "YES",
+        "key_no": "NO",
+        "key_required": "暗号化キーが入力されていません。",
+    },
+    "ko": {
+        "choose_lang": "언어 선택 / Choose language:",
+        "lang_opt": "  1 — Українська\n  2 — English\n  3 — Русский",
+        "lang_prompt": "번호 입력 [1]: ",
+        "title": "🗂️ YouTube File Storage (6 FPS)",
+        "menu_prompt": "무엇을 하시겠습니까?",
+        "menu_0": "  0 — 안내 표시",
+        "menu_1": "  1 — 파일을 비디오로 인코딩",
+        "menu_2": "  2 — 비디오를 파일로 디코딩",
+        "menu_3": "  3 — 종료",
+        "enter_choice": "\n0-3 입력: ",
+        "instr_title": "INSTRUCTIONS",
+        "instr_body": (
+            "How it works:\n"
+            "  • The program converts any file into a video (MP4) and back.\n"
+            "  • Data is encoded as colored blocks (16 colors = 4 bits per block).\n"
+            "  • Optional authenticated encryption with a key.\n\n"
+            "File selection (IMPORTANT):\n"
+            "  • The program does NOT guess files on its own.\n"
+            "  • For encoding you must EXPLICITLY choose an input file (paste a path or open the file picker).\n"
+            "  • For decoding you must explicitly choose the video and the output folder.\n"
+            "  • If a default file is found in the current folder (input.* / output.mp4 / key.txt),\n"
+            "    the program will only suggest it — you decide.\n\n"
+            "Default auto-detection (suggestion only):\n"
+            "  • Key: key.txt in the launch folder (suggested if present).\n"
+            "  • Input file for encoding: first suitable file in the launch folder (suggested).\n"
+            "  • Output video: output.mp4 (suggested).\n\n"
+            "Tips:\n"
+            "  • Install ffmpeg for reliable MP4 output.\n"
+            "  • Do not alter format parameters, or compatibility will break.\n"
+            "  • On Windows you can drag & drop a file into the terminal to paste its path."
+        ),
+        "press_enter": "\nEnter를 눌러 메뉴로 돌아가기...",
+        "goodbye": "👋 안녕히 가세요",
+        "unknown_choice": "❌ Unknown choice: {choice}",
+        "file_not_found": "❌ File not found or it is a directory: {path}",
+        "video_not_found": "❌ Video file not found: {path}",
+        "dir_not_found": "❌ Folder not found: {path}",
+        "pick_input": "Enter path to the file to encode (or press Enter to open file picker",
+        "pick_input_default": ", Enter with no input = use default [{default}]",
+        "pick_input_end": "): ",
+        "pick_output": "Enter output video name/path [{default}]: ",
+        "pick_video": "Enter path to the video to decode (or press Enter to open file picker",
+        "pick_dir": "Enter output folder [{default}]: ",
+        "use_default": "Using default: {path}",
+        "no_default": "No suitable default file found — please provide a path manually.",
+        "picker_fail": "⚠️ File picker unavailable ({err}). Please paste the path manually.",
+        "picker_title_in": "Select input file",
+        "picker_title_video": "Select video to decode",
+        "picker_title_dir": "Select output folder",
+        "picker_title_out": "Select where to save the video",
+        "key_loaded": "🔑 키 로드됨: {path}",
+        "key_empty": "⚠️ File {path} is empty",
+        "key_not_found": "ℹ️ key.txt를 찾을 수 없음, 암호화 비활성화",
+        "key_error": "⚠️ Error reading key: {err}",
+        "key_prompt": "Enter path to key.txt manually? (Enter = skip / use default): ",
+        "enc_title": "🔐 파일 인코딩",
+        "dec_title": "🔓 비디오 디코딩",
+        "file_label": "📄 파일: {name}",
+        "size_label": "📊 크기: {n} 바이트",
+        "encrypted": "🔒 데이터 암호화됨",
+        "decrypted": "🔓 데이터 복호화됨",
+        "no_decrypt": "⚠️ Data not decrypted",
+        "header_label": "📋 Header: {header}",
+        "total_blocks": "🎨 Total blocks: {n}",
+        "eof_blocks": "🏁 EOF marker: {n} blocks",
+        "frames_needed": "🎬 Frames needed: {n}",
+        "duration": "⏱️  Video duration: {sec:.1f} sec",
+        "temp_dir": "📁 Temp folder: {path}",
+        "frame_progress": "\n🖼️  Frame {cur}/{total}",
+        "shield_frames": "\n🛡️  Creating shield frames...",
+        "shield_frame": "  🟦 Shield frame {i}/5",
+        "converting": "\n🎞️  Converting to MP4...",
+        "ffmpeg_ok": "✅ FFmpeg conversion succeeded",
+        "ffmpeg_fail": "⚠️ FFmpeg unavailable, falling back to OpenCV...",
+        "tmp_deleted": "🧹 Temp files removed",
+        "video_saved": "\n✅ 비디오 저장됨: {path}",
+        "video_info": "📊 Size: {size} bytes ({mb:.2f} MB)",
+        "frames_info": "🎬 Frames: {n}",
+        "dur_info": "⏱️  Duration: {sec:.1f} sec",
+        "open_fail": "❌ 비디오를 열 수 없습니다",
+        "stat_frames": "📹 Total frames: {n}",
+        "stat_fps": "📹 FPS: {fps}",
+        "stat_res": "📹 Resolution: {w}x{h}",
+        "progress": "  Progress: {cur}/{total} | Speed: {speed:.1f} fps | Cache: {cache:.1f}%",
+        "stats": "\n📊 Stats: {blocks} blocks in {sec:.1f} sec",
+        "cache_stats": "  🎯 Cache: {hits} hits, {misses} misses",
+        "frames_processed": "  🔄 Frames processed: {n}",
+        "bytes_got": "📦 Bytes received: {n}",
+        "eof_found": "✅ EOF marker found at position {pos}",
+        "bytes_after": "📦 Bytes after trim: {n}",
+        "eof_not_found": "⚠️ EOF marker not found",
+        "header_found": "\n✅ Header found: {name}, size: {size} bytes",
+        "restored": "\n✅ 파일 복원됨: {path}",
+        "restored_size": "📏 Size: {n} bytes",
+        "size_match": "✅ Size matches original",
+        "size_mismatch": "⚠️ Size mismatch: {got} != {expected}",
+        "header_not_found": "❌ 헤더를 찾을 수 없습니다",
+        "saved_raw": "\n💾 Data saved: {path}",
+        "enc_banner": "🎬 YouTube ENCODER (6 FPS)",
+        "dec_banner": "🎬 YouTube DECODER",
+        "grid_info": "📊 Grid: {bx} x {by} blocks",
+        "fps_info": "🎞️  FPS: {fps}",
+        "enc_info": "🔐 Encryption: {state}",
+        "on": "ON",
+        "off": "OFF",
+        "key_info": "🔐 Key: {state}",
+        "key_yes": "YES",
+        "key_no": "NO",
+        "key_required": "암호화 키를 입력하지 않았습니다.",
+    },
+    "ar": {
+        "choose_lang": "اختر اللغة / Choose language:",
+        "lang_opt": "  1 — Українська\n  2 — English\n  3 — Русский",
+        "lang_prompt": "أدخل الرقم [1]: ",
+        "title": "🗂️ YouTube File Storage (6 FPS)",
+        "menu_prompt": "ماذا تريد أن تفعل؟",
+        "menu_0": "  0 — عرض التعليمات",
+        "menu_1": "  1 — ترميز ملف إلى فيديو",
+        "menu_2": "  2 — فك ترميز فيديو إلى ملف",
+        "menu_3": "  3 — خروج",
+        "enter_choice": "\nاختر 0-3: ",
+        "instr_title": "INSTRUCTIONS",
+        "instr_body": (
+            "How it works:\n"
+            "  • The program converts any file into a video (MP4) and back.\n"
+            "  • Data is encoded as colored blocks (16 colors = 4 bits per block).\n"
+            "  • Optional authenticated encryption with a key.\n\n"
+            "File selection (IMPORTANT):\n"
+            "  • The program does NOT guess files on its own.\n"
+            "  • For encoding you must EXPLICITLY choose an input file (paste a path or open the file picker).\n"
+            "  • For decoding you must explicitly choose the video and the output folder.\n"
+            "  • If a default file is found in the current folder (input.* / output.mp4 / key.txt),\n"
+            "    the program will only suggest it — you decide.\n\n"
+            "Default auto-detection (suggestion only):\n"
+            "  • Key: key.txt in the launch folder (suggested if present).\n"
+            "  • Input file for encoding: first suitable file in the launch folder (suggested).\n"
+            "  • Output video: output.mp4 (suggested).\n\n"
+            "Tips:\n"
+            "  • Install ffmpeg for reliable MP4 output.\n"
+            "  • Do not alter format parameters, or compatibility will break.\n"
+            "  • On Windows you can drag & drop a file into the terminal to paste its path."
+        ),
+        "press_enter": "\nاضغط Enter للعودة إلى القائمة...",
+        "goodbye": "👋 وداعًا",
+        "unknown_choice": "❌ Unknown choice: {choice}",
+        "file_not_found": "❌ File not found or it is a directory: {path}",
+        "video_not_found": "❌ Video file not found: {path}",
+        "dir_not_found": "❌ Folder not found: {path}",
+        "pick_input": "Enter path to the file to encode (or press Enter to open file picker",
+        "pick_input_default": ", Enter with no input = use default [{default}]",
+        "pick_input_end": "): ",
+        "pick_output": "Enter output video name/path [{default}]: ",
+        "pick_video": "Enter path to the video to decode (or press Enter to open file picker",
+        "pick_dir": "Enter output folder [{default}]: ",
+        "use_default": "Using default: {path}",
+        "no_default": "No suitable default file found — please provide a path manually.",
+        "picker_fail": "⚠️ File picker unavailable ({err}). Please paste the path manually.",
+        "picker_title_in": "Select input file",
+        "picker_title_video": "Select video to decode",
+        "picker_title_dir": "Select output folder",
+        "picker_title_out": "Select where to save the video",
+        "key_loaded": "🔑 تم تحميل المفتاح من {path}",
+        "key_empty": "⚠️ File {path} is empty",
+        "key_not_found": "ℹ️ لم يتم العثور على key.txt، تم تعطيل التشفير",
+        "key_error": "⚠️ Error reading key: {err}",
+        "key_prompt": "Enter path to key.txt manually? (Enter = skip / use default): ",
+        "enc_title": "🔐 ترميز الملف",
+        "dec_title": "🔓 فك ترميز الفيديو",
+        "file_label": "📄 الملف: {name}",
+        "size_label": "📊 الحجم: {n} بايت",
+        "encrypted": "🔒 تم تشفير البيانات",
+        "decrypted": "🔓 تم فك تشفير البيانات",
+        "no_decrypt": "⚠️ Data not decrypted",
+        "header_label": "📋 Header: {header}",
+        "total_blocks": "🎨 Total blocks: {n}",
+        "eof_blocks": "🏁 EOF marker: {n} blocks",
+        "frames_needed": "🎬 Frames needed: {n}",
+        "duration": "⏱️  Video duration: {sec:.1f} sec",
+        "temp_dir": "📁 Temp folder: {path}",
+        "frame_progress": "\n🖼️  Frame {cur}/{total}",
+        "shield_frames": "\n🛡️  Creating shield frames...",
+        "shield_frame": "  🟦 Shield frame {i}/5",
+        "converting": "\n🎞️  Converting to MP4...",
+        "ffmpeg_ok": "✅ FFmpeg conversion succeeded",
+        "ffmpeg_fail": "⚠️ FFmpeg unavailable, falling back to OpenCV...",
+        "tmp_deleted": "🧹 Temp files removed",
+        "video_saved": "\n✅ تم حفظ الفيديو: {path}",
+        "video_info": "📊 Size: {size} bytes ({mb:.2f} MB)",
+        "frames_info": "🎬 Frames: {n}",
+        "dur_info": "⏱️  Duration: {sec:.1f} sec",
+        "open_fail": "❌ تعذر فتح الفيديو",
+        "stat_frames": "📹 Total frames: {n}",
+        "stat_fps": "📹 FPS: {fps}",
+        "stat_res": "📹 Resolution: {w}x{h}",
+        "progress": "  Progress: {cur}/{total} | Speed: {speed:.1f} fps | Cache: {cache:.1f}%",
+        "stats": "\n📊 Stats: {blocks} blocks in {sec:.1f} sec",
+        "cache_stats": "  🎯 Cache: {hits} hits, {misses} misses",
+        "frames_processed": "  🔄 Frames processed: {n}",
+        "bytes_got": "📦 Bytes received: {n}",
+        "eof_found": "✅ EOF marker found at position {pos}",
+        "bytes_after": "📦 Bytes after trim: {n}",
+        "eof_not_found": "⚠️ EOF marker not found",
+        "header_found": "\n✅ Header found: {name}, size: {size} bytes",
+        "restored": "\n✅ تم استعادة الملف: {path}",
+        "restored_size": "📏 Size: {n} bytes",
+        "size_match": "✅ Size matches original",
+        "size_mismatch": "⚠️ Size mismatch: {got} != {expected}",
+        "header_not_found": "❌ لم يتم العثور على الرأس",
+        "saved_raw": "\n💾 Data saved: {path}",
+        "enc_banner": "🎬 YouTube ENCODER (6 FPS)",
+        "dec_banner": "🎬 YouTube DECODER",
+        "grid_info": "📊 Grid: {bx} x {by} blocks",
+        "fps_info": "🎞️  FPS: {fps}",
+        "enc_info": "🔐 Encryption: {state}",
+        "on": "ON",
+        "off": "OFF",
+        "key_info": "🔐 Key: {state}",
+        "key_yes": "YES",
+        "key_no": "NO",
+        "key_required": "لم تُدخل مفتاح التشفير.",
+    },
+    "hi": {
+        "choose_lang": "भाषा चुनें / Choose language:",
+        "lang_opt": "  1 — Українська\n  2 — English\n  3 — Русский",
+        "lang_prompt": "नंबर दर्ज करें [1]: ",
+        "title": "🗂️ YouTube File Storage (6 FPS)",
+        "menu_prompt": "आप क्या करना चाहते हैं?",
+        "menu_0": "  0 — निर्देश दिखाएँ",
+        "menu_1": "  1 — फ़ाइल को वीडियो में एन्कोड करें",
+        "menu_2": "  2 — वीडियो को फ़ाइल में डिकोड करें",
+        "menu_3": "  3 — बाहर निकलें",
+        "enter_choice": "\n0-3 चुनें: ",
+        "instr_title": "INSTRUCTIONS",
+        "instr_body": (
+            "How it works:\n"
+            "  • The program converts any file into a video (MP4) and back.\n"
+            "  • Data is encoded as colored blocks (16 colors = 4 bits per block).\n"
+            "  • Optional authenticated encryption with a key.\n\n"
+            "File selection (IMPORTANT):\n"
+            "  • The program does NOT guess files on its own.\n"
+            "  • For encoding you must EXPLICITLY choose an input file (paste a path or open the file picker).\n"
+            "  • For decoding you must explicitly choose the video and the output folder.\n"
+            "  • If a default file is found in the current folder (input.* / output.mp4 / key.txt),\n"
+            "    the program will only suggest it — you decide.\n\n"
+            "Default auto-detection (suggestion only):\n"
+            "  • Key: key.txt in the launch folder (suggested if present).\n"
+            "  • Input file for encoding: first suitable file in the launch folder (suggested).\n"
+            "  • Output video: output.mp4 (suggested).\n\n"
+            "Tips:\n"
+            "  • Install ffmpeg for reliable MP4 output.\n"
+            "  • Do not alter format parameters, or compatibility will break.\n"
+            "  • On Windows you can drag & drop a file into the terminal to paste its path."
+        ),
+        "press_enter": "\nमेनू पर लौटने के लिए Enter दबाएँ...",
+        "goodbye": "👋 अलविदा",
+        "unknown_choice": "❌ Unknown choice: {choice}",
+        "file_not_found": "❌ File not found or it is a directory: {path}",
+        "video_not_found": "❌ Video file not found: {path}",
+        "dir_not_found": "❌ Folder not found: {path}",
+        "pick_input": "Enter path to the file to encode (or press Enter to open file picker",
+        "pick_input_default": ", Enter with no input = use default [{default}]",
+        "pick_input_end": "): ",
+        "pick_output": "Enter output video name/path [{default}]: ",
+        "pick_video": "Enter path to the video to decode (or press Enter to open file picker",
+        "pick_dir": "Enter output folder [{default}]: ",
+        "use_default": "Using default: {path}",
+        "no_default": "No suitable default file found — please provide a path manually.",
+        "picker_fail": "⚠️ File picker unavailable ({err}). Please paste the path manually.",
+        "picker_title_in": "Select input file",
+        "picker_title_video": "Select video to decode",
+        "picker_title_dir": "Select output folder",
+        "picker_title_out": "Select where to save the video",
+        "key_loaded": "🔑 कुंजी लोड की गई: {path}",
+        "key_empty": "⚠️ File {path} is empty",
+        "key_not_found": "ℹ️ key.txt नहीं मिला, एन्क्रिप्शन बंद",
+        "key_error": "⚠️ Error reading key: {err}",
+        "key_prompt": "Enter path to key.txt manually? (Enter = skip / use default): ",
+        "enc_title": "🔐 फ़ाइल एन्कोडिंग",
+        "dec_title": "🔓 वीडियो डिकोडिंग",
+        "file_label": "📄 फ़ाइल: {name}",
+        "size_label": "📊 आकार: {n} बाइट",
+        "encrypted": "🔒 डेटा एन्क्रिप्ट किया गया",
+        "decrypted": "🔓 डेटा डिक्रिप्ट किया गया",
+        "no_decrypt": "⚠️ Data not decrypted",
+        "header_label": "📋 Header: {header}",
+        "total_blocks": "🎨 Total blocks: {n}",
+        "eof_blocks": "🏁 EOF marker: {n} blocks",
+        "frames_needed": "🎬 Frames needed: {n}",
+        "duration": "⏱️  Video duration: {sec:.1f} sec",
+        "temp_dir": "📁 Temp folder: {path}",
+        "frame_progress": "\n🖼️  Frame {cur}/{total}",
+        "shield_frames": "\n🛡️  Creating shield frames...",
+        "shield_frame": "  🟦 Shield frame {i}/5",
+        "converting": "\n🎞️  Converting to MP4...",
+        "ffmpeg_ok": "✅ FFmpeg conversion succeeded",
+        "ffmpeg_fail": "⚠️ FFmpeg unavailable, falling back to OpenCV...",
+        "tmp_deleted": "🧹 Temp files removed",
+        "video_saved": "\n✅ वीडियो सहेजा गया: {path}",
+        "video_info": "📊 Size: {size} bytes ({mb:.2f} MB)",
+        "frames_info": "🎬 Frames: {n}",
+        "dur_info": "⏱️  Duration: {sec:.1f} sec",
+        "open_fail": "❌ वीडियो नहीं खोल सका",
+        "stat_frames": "📹 Total frames: {n}",
+        "stat_fps": "📹 FPS: {fps}",
+        "stat_res": "📹 Resolution: {w}x{h}",
+        "progress": "  Progress: {cur}/{total} | Speed: {speed:.1f} fps | Cache: {cache:.1f}%",
+        "stats": "\n📊 Stats: {blocks} blocks in {sec:.1f} sec",
+        "cache_stats": "  🎯 Cache: {hits} hits, {misses} misses",
+        "frames_processed": "  🔄 Frames processed: {n}",
+        "bytes_got": "📦 Bytes received: {n}",
+        "eof_found": "✅ EOF marker found at position {pos}",
+        "bytes_after": "📦 Bytes after trim: {n}",
+        "eof_not_found": "⚠️ EOF marker not found",
+        "header_found": "\n✅ Header found: {name}, size: {size} bytes",
+        "restored": "\n✅ फ़ाइल पुनर्स्थापित: {path}",
+        "restored_size": "📏 Size: {n} bytes",
+        "size_match": "✅ Size matches original",
+        "size_mismatch": "⚠️ Size mismatch: {got} != {expected}",
+        "header_not_found": "❌ हेडर नहीं मिला",
+        "saved_raw": "\n💾 Data saved: {path}",
+        "enc_banner": "🎬 YouTube ENCODER (6 FPS)",
+        "dec_banner": "🎬 YouTube DECODER",
+        "grid_info": "📊 Grid: {bx} x {by} blocks",
+        "fps_info": "🎞️  FPS: {fps}",
+        "enc_info": "🔐 Encryption: {state}",
+        "on": "ON",
+        "off": "OFF",
+        "key_info": "🔐 Key: {state}",
+        "key_yes": "YES",
+        "key_no": "NO",
+        "key_required": "आपने एन्क्रिप्शन कुंजी दर्ज नहीं की है।",
     },
 }
 
 
 def t(lang, key, **kwargs):
-    lang_map = TEXTS.get(lang, TEXTS["uk"])
-    text = lang_map.get(key, TEXTS["uk"].get(key, key))
+    lang_map = TEXTS.get(lang, TEXTS.get("en", TEXTS["uk"]))
+    text = lang_map.get(key, TEXTS.get("en", {}).get(key, TEXTS["uk"].get(key, key)))
     if kwargs:
         try:
             return text.format(**kwargs)
@@ -595,17 +1930,22 @@ class YouTubeEncoder:
         return encrypt_bytes(data, self.key)
     
     def _draw_markers(self, frame):
-        """Малює маркери по кутах"""
         cv2.rectangle(frame, (0, 0), (self.marker_size, self.marker_size), (255, 255, 255), -1)
         cv2.rectangle(frame, (self.width-self.marker_size, 0), (self.width, self.marker_size), (255, 255, 255), -1)
         cv2.rectangle(frame, (0, self.height-self.marker_size), (self.marker_size, self.height), (255, 255, 255), -1)
         cv2.rectangle(frame, (self.width-self.marker_size, self.height-self.marker_size), (self.width, self.height), (255, 255, 255), -1)
-        
+
         cv2.rectangle(frame, (0, 0), (self.marker_size, self.marker_size), (0, 0, 0), 2)
         cv2.rectangle(frame, (self.width-self.marker_size, 0), (self.width, self.marker_size), (0, 0, 0), 2)
         cv2.rectangle(frame, (0, self.height-self.marker_size), (self.marker_size, self.height), (0, 0, 0), 2)
         cv2.rectangle(frame, (self.width-self.marker_size, self.height-self.marker_size), (self.width, self.height), (0, 0, 0), 2)
-        
+        return frame
+
+    def _draw_enc_marker(self, frame):
+        # Red (BGR 40,40,220) = encrypted, Green (BGR 80,200,40) = not encrypted.
+        # Placed inside top-left corner marker; does not affect data blocks.
+        color = (40, 40, 220) if self.use_encryption else (80, 200, 40)
+        cv2.rectangle(frame, (10, 10), (38, 38), color, -1)
         return frame
     
     def _draw_block(self, frame, x, y, color):
@@ -696,6 +2036,7 @@ class YouTubeEncoder:
             
             frame = np.zeros((self.height, self.width, 3), dtype=np.uint8)
             frame = self._draw_markers(frame)
+            frame = self._draw_enc_marker(frame)
             
             start_idx = frame_num * self.blocks_per_region
             end_idx = min(start_idx + self.blocks_per_region, len(all_blocks))
@@ -735,6 +2076,7 @@ class YouTubeEncoder:
             frame_num = frames_needed - 5 + i
             frame = np.zeros((self.height, self.width, 3), dtype=np.uint8)
             frame = self._draw_markers(frame)
+            frame = self._draw_enc_marker(frame)
             for y in range(self.blocks_y * 2):
                 for x in range(self.blocks_x * 2):
                     self._draw_block(frame, x, y, (255, 0, 0))
@@ -856,6 +2198,26 @@ class YouTubeDecoder:
                 cy = self.marker_size + y * (self.block_height + self.spacing) + self.block_height // 2
                 self.block_coords.append((cx, cy))
     
+    def _read_enc_marker(self, frame):
+        # Sample the small marker in top-left corner (BGR frame).
+        h, w = frame.shape[:2]
+        samples = []
+        for dy in range(14, 35, 4):
+            for dx in range(14, 35, 4):
+                if dy < h and dx < w:
+                    b, g, r = frame[dy, dx]
+                    samples.append((int(r), int(g), int(b)))
+        if not samples:
+            return None
+        ar = sum(x[0] for x in samples) / len(samples)
+        ag = sum(x[1] for x in samples) / len(samples)
+        ab = sum(x[2] for x in samples) / len(samples)
+        if ar > 130 and ar > ag + 25 and ar > ab + 25:
+            return True
+        if ag > 120 and ag > ar + 20:
+            return False
+        return None
+
     def _decrypt_data(self, data):
         """Дешифрування даних (з перевіркою цілісності)"""
         if not self.key:
@@ -968,7 +2330,14 @@ class YouTubeDecoder:
             ret, frame = cap.read()
             if not ret:
                 break
-            
+
+            if frame_num == 0:
+                enc_marked = self._read_enc_marker(frame)
+                if enc_marked is True and not self.key:
+                    cap.release()
+                    print(t(self.lang, 'key_required'))
+                    return False
+
             frames_processed += 1
             
             # Прогрес
@@ -1020,20 +2389,28 @@ class YouTubeDecoder:
             
             if header_pos >= 0:
                 # Витягуємо зашифровані дані
-                encrypted_data = bytes_data[header_pos + len(header_bytes):header_pos + len(header_bytes) + filesize]
+                encrypted_data = bytes_data[header_pos + len(header_bytes):]  # EOF already trimmed
                 
                 # Розшифровуємо, якщо є ключ
+                
+
+                # If encrypted but no key provided, stop with clear message
+                if (not self.key and len(encrypted_data) >= 5 and encrypted_data[:4] == b'YFSE' and encrypted_data[4:5] == b'\x01'):
+                    print(t(self.lang, 'key_required'))
+                    return False
                 if self.key:
                     try:
                         file_data = self._decrypt_data(encrypted_data)
                         print(t(self.lang, 'decrypted'))
                     except Exception as e:
-                        print(f"❌ {e}")
-                        print(t(self.lang, 'no_decrypt'))
-                        file_data = encrypted_data
+                        print(f"Error: {e}")
+                        return False
                 else:
                     file_data = encrypted_data
-                    print(t(self.lang, 'no_decrypt'))
+
+                # Trim to declared original size
+                if len(file_data) > filesize:
+                    file_data = file_data[:filesize]
                 
                 # Зберігаємо файл
                 output_path = os.path.join(output_dir, filename)
@@ -1138,13 +2515,21 @@ def prompt_path(lang, label, default=None, picker_title=None, picker_kind='file'
 
 
 def choose_language():
-    print(TEXTS['uk']['choose_lang'])
-    print(TEXTS['uk']['lang_opt'])
-    choice = input(TEXTS['uk']['lang_prompt']).strip()
-    if choice == '2':
-        return 'en'
-    if choice == '3':
-        return 'ru'
+    langs = ['uk','en','ru','es','fr','de','pt','pl','tr','it','zh','ja','ko','ar','hi']
+    names = {
+        'uk':'Українська','en':'English','ru':'Русский','es':'Español','fr':'Français','de':'Deutsch',
+        'pt':'Português','pl':'Polski','tr':'Türkçe','it':'Italiano','zh':'中文','ja':'日本語','ko':'한국어','ar':'العربية','hi':'हिन्दी'
+    }
+    print('Choose language / Оберіть мову:')
+    for i, code in enumerate(langs, 1):
+        print(f"  {i:2d} - {names.get(code, code)} ({code})")
+    choice = input('Enter number [1]: ').strip()
+    try:
+        idx = int(choice) - 1
+        if 0 <= idx < len(langs):
+            return langs[idx]
+    except Exception:
+        pass
     return 'uk'
 
 
@@ -1244,26 +2629,58 @@ def resolve_decode_paths(lang):
         return None, None
     return video_file, output_dir
 
+def generate_key_text(length=24):
+    alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%^*_-"
+    return ''.join(secrets.choice(alphabet) for _ in range(length))
+
+
 def load_key_interactive(lang, cwd=None):
     cwd = cwd or os.getcwd()
     default_key = os.path.join(cwd, 'key.txt')
-    key = read_key_from_file(default_key, lang=lang)
-    # Offer to pick a different key file explicitly
-    if key is None:
-        ans = input(t(lang, 'key_prompt')).strip()
-        ans = _clean_path(ans)
-        if ans:
-            if ans.lower() == 'p':
-                picked = pick_file_dialog('Select key.txt', filetypes=[('Text files', '*.txt'), ('All files', '*.*')])
-                if picked:
-                    key = read_key_from_file(picked, lang=lang)
-            else:
-                key = read_key_from_file(ans, lang=lang)
-    else:
-        # key found; allow override
-        # keep it simple: just use it
-        pass
-    return key
+
+    prompts = {
+        'uk': "Ключ: Enter=без ключа, g=згенерувати, p=вибрати файл ключа, або введіть ключ: ",
+        'en': "Key: Enter=no key, g=generate, p=pick key file, or type key: ",
+        'ru': "Ключ: Enter=без ключа, g=сгенерировать, p=выбрать файл ключа, или введите ключ: ",
+    }
+    save_prompts = {
+        'uk': "Зберегти ключ у файл? (шлях або Enter=ні): ",
+        'en': "Save key to file? (path or Enter=no): ",
+        'ru': "Сохранить ключ в файл? (путь или Enter=нет): ",
+    }
+
+    ans = input(prompts.get(lang, prompts['en'])).strip()
+    if not ans:
+        # Try default key.txt silently (suggestion)
+        key = read_key_from_file(default_key, lang=lang)
+        return key
+
+    if ans.lower() == 'g':
+        key = generate_key_text(24)
+        print(f"KEY: {key}")
+        save_path = input(save_prompts.get(lang, save_prompts['en'])).strip()
+        save_path = _clean_path(save_path)
+        if save_path:
+            try:
+                with open(save_path, 'w', encoding='utf-8') as f:
+                    f.write(key)
+                print(f"Saved: {save_path}")
+            except Exception as e:
+                print(f"Error: {e}")
+        return key
+
+    if ans.lower() == 'p':
+        picked = pick_file_dialog('Select key file', filetypes=[('Text files', '*.txt'), ('All files', '*.*')])
+        if picked:
+            return read_key_from_file(picked, lang=lang)
+        return None
+
+    # Treat as literal key or path to existing key file
+    cleaned = _clean_path(ans)
+    if cleaned and os.path.isfile(cleaned) and os.path.basename(cleaned).lower().endswith('.txt') and len(ans) < 260:
+        # If it's an existing txt path, ask? keep simple: load as key file
+        return read_key_from_file(cleaned, lang=lang)
+    return ans
 
 
 def main():
